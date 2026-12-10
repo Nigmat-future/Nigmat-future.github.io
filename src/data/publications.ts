@@ -1,102 +1,123 @@
 import type { Localized } from "./profile";
 
-export type PubStatus = "accepted" | "review" | "conference";
-export type PubRole = "first" | "coFirst";
+export type PublicationStatus = "published" | "in_review" | "in_preparation";
 
-export type Publication = {
+export interface PublicationLink {
+  label: Localized;
+  url: string;
+}
+
+export interface Publication {
   id: string;
-  title: Localized;
-  authors: Localized;
-  venue: Localized;
-  status: PubStatus;
-  role: PubRole;
-  url?: string;
-  /** optional GitHub repo name for cross-linking */
-  repo?: string;
-};
+  year: string;
+  status: PublicationStatus;
+  type: Localized;
+  title: string;
+  role: Localized;
+  /** Journal, proceedings or preprint server. Empty when nothing has been accepted or posted. */
+  venue: string;
+  /** Plain statement of where the work stands, shown beside the venue. */
+  statusNote?: Localized;
+  identifier?: string;
+  links: PublicationLink[];
+}
 
 export const publications: Publication[] = [
   {
-    id: "pancancer-ferroptosis",
-    title: {
-      en: "Comprehensive Multi-omics and Single-Cell Analysis Reveals Ferroptosis Signature Associated with Tumor Microenvironment Remodeling and Therapeutic Decision-Making across Pan-Cancer",
-      zh: "综合多组学与单细胞分析揭示泛癌铁死亡 signature 与肿瘤微环境重塑及治疗决策的关联",
-    },
-    authors: { en: "Qu Y†, Wei Q†, Wu C†, Rahim N†, et al.", zh: "Qu Y†, Wei Q†, Wu C†, Rahim N†, 等" },
-    venue: { en: "International Journal of Surgery", zh: "International Journal of Surgery" },
-    status: "accepted",
-    role: "coFirst",
-    url: "https://www.researchgate.net/publication/406894542",
+    id: "cgt-2026",
+    year: "2026",
+    status: "published",
+    type: { en: "Journal article", zh: "期刊论文" },
+    title:
+      "CD73 inhibitor enhances the antitumor activity of selinexor in multiple myeloma by restoring the activation of CD8+ T cells",
+    role: { en: "Co-first author (3rd)", zh: "共同第一作者（第三位）" },
+    venue: "Cancer Gene Therapy",
+    identifier: "PMID 42661032",
+    links: [
+      { label: { en: "Article", zh: "原文" }, url: "https://doi.org/10.1038/s41417-026-01078-9" },
+      { label: { en: "PubMed", zh: "PubMed" }, url: "https://pubmed.ncbi.nlm.nih.gov/42661032/" },
+    ],
   },
   {
-    id: "cd73-selinexor",
-    title: {
-      en: "CD73 Inhibitor Significantly Enhances the Antitumor Activity of Selinexor in Multiple Myeloma by Specifically Activating CD8⁺ T Cells",
-      zh: "CD73 抑制剂通过特异性激活 CD8⁺ T 细胞显著增强 Selinexor 在多发性骨髓瘤中的抗肿瘤活性",
-    },
-    authors: { en: "Zhang C†, Wei Q†, Rahim N†, Bian G†, et al.", zh: "Zhang C†, Wei Q†, Rahim N†, Bian G†, 等" },
-    venue: { en: "Cancer Gene Therapy", zh: "Cancer Gene Therapy" },
-    status: "accepted",
-    role: "coFirst",
-    url: "https://www.researchgate.net/publication/398360505",
+    id: "ijs-2026",
+    year: "2026",
+    status: "published",
+    type: { en: "Journal article", zh: "期刊论文" },
+    title:
+      "Comprehensive multi-omics and single-cell analysis reveals a ferroptosis signature associated with tumor microenvironment remodeling and therapeutic decision-making across pan-cancer",
+    role: { en: "Co-first author (4th)", zh: "共同第一作者（第四位）" },
+    venue: "International Journal of Surgery",
+    identifier: "DOI 10.1097/JS9.0000000000005405",
+    links: [
+      { label: { en: "Article", zh: "原文" }, url: "https://doi.org/10.1097/JS9.0000000000005405" },
+      { label: { en: "Shiny app", zh: "在线工具" }, url: "https://puh3.shinyapps.io/FpSig_predict/" },
+    ],
   },
   {
-    id: "car-t-fenbc",
-    title: {
-      en: "Bispecific CAR-T vs. BCMA-Specific CAR-T: Advancing Treatment for R/R Multiple Myeloma",
-      zh: "双特异性 CAR-T 对比 BCMA 特异性 CAR-T：推进复发/难治多发性骨髓瘤的治疗",
-    },
-    authors: { en: "Rahim N.", zh: "Rahim N." },
-    venue: { en: "FENBC 2025", zh: "FENBC 2025" },
-    status: "conference",
-    role: "first",
+    id: "fenbc-2025",
+    year: "2025",
+    status: "published",
+    type: { en: "Conference paper", zh: "会议论文" },
+    title:
+      "Bispecific CAR-T vs. BCMA-Specific CAR-T: Advancing Treatment for Relapsed/Refractory Multiple Myeloma",
+    role: { en: "First author", zh: "独立第一作者" },
+    venue: "Highlights in Science, Engineering and Technology, Vol. 153",
+    identifier: "DOI 10.54097/wvmnsh51",
+    links: [{ label: { en: "Article", zh: "原文" }, url: "https://doi.org/10.54097/wvmnsh51" }],
   },
   {
-    id: "cd73-ash",
-    title: {
-      en: "Therapeutic Preclinical Study on the Synergy Between CD73 Inhibitors and Selinexor for Managing Multiple Myeloma",
-      zh: "CD73 抑制剂与 Selinexor 协同治疗多发性骨髓瘤的临床前研究",
-    },
-    authors: { en: "Zhang C†, Wei Q†, Rahim N†, et al.", zh: "Zhang C†, Wei Q†, Rahim N†, 等" },
-    venue: { en: "ASH 2025", zh: "ASH 2025" },
-    status: "conference",
-    role: "coFirst",
+    id: "ash-2025",
+    year: "2025",
+    status: "published",
+    type: { en: "Conference abstract", zh: "国际会议摘要" },
+    title: "CD73 inhibitors and selinexor synergy in multiple myeloma",
+    role: { en: "Co-first author", zh: "共同第一作者" },
+    venue: "Blood 146 (Suppl. 1), 7455",
+    identifier: "DOI 10.1182/blood-2025-7455",
+    links: [{ label: { en: "Abstract", zh: "摘要" }, url: "https://doi.org/10.1182/blood-2025-7455" }],
   },
   {
-    id: "hubgpt-advsci",
-    title: {
-      en: "HubGPT: Retrieval-Augmented Identification of Hub Genes and Key Pathways",
-      zh: "HubGPT：基于检索增强的核心基因与关键通路识别",
-    },
-    authors: { en: "Rahim N†, Chen R†, Yan C†, et al.", zh: "Rahim N†, Chen R†, Yan C†, 等" },
-    venue: { en: "Advanced Science", zh: "Advanced Science" },
-    status: "review",
-    role: "coFirst",
-    repo: "HubGPT",
+    id: "bioagent-2026",
+    year: "2026",
+    status: "in_review",
+    type: { en: "Preprint", zh: "预印本" },
+    title:
+      "BioAgent: An auditable multi-agent framework for reproducible translational bioinformatics",
+    role: { en: "First author", zh: "独立第一作者" },
+    venue: "Research Square",
+    statusNote: { en: "Under review at BMC Bioinformatics", zh: "BMC Bioinformatics 在审" },
+    identifier: "DOI 10.21203/rs.3.rs-9535691/v1",
+    links: [
+      { label: { en: "Preprint", zh: "预印本" }, url: "https://doi.org/10.21203/rs.3.rs-9535691/v1" },
+      { label: { en: "Code", zh: "代码" }, url: "https://github.com/Nigmat-future/Bioagent" },
+    ],
   },
   {
-    id: "bioagent",
-    title: {
-      en: "BioAgent: An Auditable Multi-Agent Framework for Reproducible Translational Bioinformatics",
-      zh: "BioAgent：面向可复现转化生物信息学的可审计多智能体框架",
-    },
-    authors: { en: "Rahim N.", zh: "Rahim N." },
-    venue: { en: "BMC Bioinformatics", zh: "BMC Bioinformatics" },
-    status: "review",
-    role: "first",
-    url: "https://www.researchgate.net/publication/404259300",
-    repo: "lyceumai",
+    id: "hubgpt-2026",
+    year: "2026",
+    status: "in_review",
+    type: { en: "Manuscript", zh: "手稿" },
+    title: "HubGPT: Retrieval-augmented identification of hub genes and key pathways",
+    role: { en: "Co-first author (1st)", zh: "共同第一作者（第一位）" },
+    venue: "Advanced Science",
+    statusNote: { en: "Under review", zh: "在审" },
+    links: [{ label: { en: "Code", zh: "代码" }, url: "https://github.com/Nigmat-future/HubGPT" }],
   },
   {
-    id: "circuit-icb",
-    title: {
-      en: "CIRCUIT-ICB: NMF-Based Discovery of Malignant Cell States Predicting Immune Checkpoint Blockade Resistance in Melanoma",
-      zh: "CIRCUIT-ICB：基于 NMF 的恶性细胞状态发现，预测黑色素瘤免疫检查点阻断耐药",
-    },
-    authors: { en: "Rahim N.", zh: "Rahim N." },
-    venue: { en: "Bioinformatics", zh: "Bioinformatics" },
-    status: "review",
-    role: "first",
-    repo: "20260426-circuit-icb-pan-cancer-immune-checkpoint-blockade-resistance-cell-state-atlas",
+    id: "circuit-2026",
+    year: "2026",
+    status: "in_preparation",
+    type: { en: "Manuscript", zh: "手稿" },
+    title:
+      "CIRCUIT-ICB: NMF-based discovery of malignant cell states predicting immune checkpoint blockade resistance in melanoma",
+    role: { en: "First author", zh: "独立第一作者" },
+    venue: "",
+    statusNote: { en: "In preparation, code public", zh: "准备中，代码已公开" },
+    links: [
+      {
+        label: { en: "Code", zh: "代码" },
+        url: "https://github.com/Nigmat-future/20260426-circuit-icb-pan-cancer-immune-checkpoint-blockade-resistance-cell-state-atlas",
+      },
+    ],
   },
 ];

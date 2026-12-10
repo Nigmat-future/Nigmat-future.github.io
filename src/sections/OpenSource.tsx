@@ -1,170 +1,107 @@
-import { useEffect, useMemo, useState } from "react";
-import { useI18n } from "../i18n/LanguageContext";
+import React from "react";
 import { profile } from "../data/profile";
-import { featuredRepos } from "../data/repos";
-import { fetchRepos, formatStars, timeAgo, type Repo } from "../lib/github";
-import type { Localized } from "../data/profile";
+import { softwareCategories, softwareItems } from "../data/software";
+import { ArrowUpRight } from "../components/Icons";
+import { useLanguage } from "../i18n/LanguageContext";
 
-const FLAGSHIP = "lyceumai";
-const LANG_FILTERS = ["All", "Python", "TypeScript", "HTML", "JavaScript"] as const;
-type LangFilter = (typeof LANG_FILTERS)[number];
+const ALSO_ORDER = ["infra", "neuro", "tooling"] as const;
 
-const LANG_COLOR: Record<string, string> = {
-  Python: "var(--accent)",
-  TypeScript: "var(--slate)",
-  JavaScript: "var(--moss)",
-  HTML: "var(--plum)",
-};
+export const OpenSource: React.FC = () => {
+  const { lang, t } = useLanguage();
+  const listed = softwareItems.filter((item) => item.listed !== false);
+  const flagship = listed.filter((item) => item.flagship);
+  const prs = listed.filter((item) => item.category === "prs");
 
-export function OpenSource() {
-  const { lang, t } = useI18n();
-  const L = (s: Localized) => s[lang];
-  const [data, setData] = useState<{ repos: Repo[]; source: "live" | "cached"; totalStars: number; total: number } | null>(null);
-  const [filter, setFilter] = useState<LangFilter>("All");
-
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetchRepos(ctrl.signal).then((r) =>
-      setData({ repos: r.repos, source: r.source, totalStars: r.totalStars, total: r.total }),
-    );
-    return () => ctrl.abort();
-  }, []);
-
-  const flagship = useMemo(
-    () => data?.repos.find((r) => r.name === FLAGSHIP) ?? null,
-    [data],
-  );
-
-  /** hand-written bilingual blurb for a repo, if curated; else null */
-  const blurbFor = (name: string): Localized | null => {
-    const f = featuredRepos.find((r) => r.name === name);
-    return f ? f.blurb : null;
+  const prStatus = (status?: string) => {
+    if (status === "Merged") return lang === "zh" ? "已合入" : "Merged";
+    return lang === "zh" ? "审核中" : "Open";
   };
-
-  const otherRepos = useMemo(() => {
-    if (!data) return [];
-    // exclude only the flagship (shown in its own card); keep featured + the rest.
-    const featuredOrder = new Map(featuredRepos.map((f, i) => [f.name, i]));
-    let rest = data.repos.filter((r) => r.name !== FLAGSHIP);
-    // featured repos first (in curated order), then everything else by stars.
-    rest.sort((a, b) => {
-      const fa = featuredOrder.has(a.name) ? featuredOrder.get(a.name)! : 999;
-      const fb = featuredOrder.has(b.name) ? featuredOrder.get(b.name)! : 999;
-      if (fa !== fb) return fa - fb;
-      return b.stars - a.stars;
-    });
-    if (filter !== "All") rest = rest.filter((r) => r.language === filter);
-    return rest;
-  }, [data, filter]);
+  const stripZhPrefix = (text: string) => text.replace(/^(已合入|开放中)：/, "");
 
   return (
-    <section id="opensource" aria-labelledby="os-title">
-      <div className="shell">
-        <header className="section-head">
-          <p className="eyebrow" data-reveal><span>{t("os.eyebrow")}</span></p>
-          <h2 id="os-title" data-reveal style={{ ["--reveal-delay" as string]: "60ms" }}>
-            {t("os.title")}
+    <section id="software" className="section oss" aria-labelledby="software-title">
+      <div className="container">
+        <header className="section-head oss__head reveal">
+          <h2 id="software-title" className="section-head__title">
+            {t(profile.sectionMeta.softwareTitle)}
           </h2>
-          <p className="lede" data-reveal style={{ ["--reveal-delay" as string]: "120ms" }}>
-            {t("os.lede")}
-          </p>
-
-          <div className="os__meta mono" data-reveal style={{ ["--reveal-delay" as string]: "180ms" }}>
-            <span className={`os__src ${data?.source === "live" ? "is-live" : "is-cached"}`}>
-              <span className="dot" />
-              {data ? (data.source === "live" ? t("hero.live") : t("os.error")) : t("os.loading")}
-            </span>
-            <span className="os__sep">·</span>
-            <span>{profile.stats.repos} repos</span>
-            <span className="os__sep">·</span>
-            <span>{data?.totalStars ?? profile.stats.stars}★</span>
-          </div>
+          <p className="section-head__lead">{t(profile.sectionMeta.softwareLead)}</p>
         </header>
 
-        {/* Flagship */}
-        {flagship && (
-          <article className="flagship" data-reveal style={{ ["--reveal-delay" as string]: "60ms" }}>
-            <div className="flagship__inner">
-              <div className="flagship__head">
-                <span className="tag tag--accent"><span className="dot" />{t("os.flagship")}</span>
-                <span className="flagship__lang">
-                  <span className="lang-dot" style={{ background: LANG_COLOR.Python }} />
-                  {flagship.language ?? "—"}
-                </span>
-              </div>
-              <h3 className="flagship__name">{flagship.name}</h3>
-              <p className="flagship__desc">{L(featuredRepos.find((f) => f.name === FLAGSHIP)!.blurb) || flagship.description}</p>
-              <div className="flagship__foot">
-                <div className="flagship__stats">
-                  <span><strong>{formatStars(flagship.stars)}</strong>{t("os.stars")}</span>
-                  <span><strong>{flagship.forks}</strong>{t("os.forks")}</span>
-                  <span><strong>{timeAgo(flagship.updated)}</strong>{t("os.updated")}</span>
-                </div>
-                <a className="btn btn--primary" href={flagship.url} target="_blank" rel="noreferrer">
-                  View repository
-                  <span className="btn__icon" aria-hidden="true">
-                    <svg width="11" height="11" viewBox="0 0 14 14" fill="none">
-                      <path d="M3 11L11 3M11 3H5M11 3v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </a>
-              </div>
-            </div>
-          </article>
-        )}
-
-        {/* More repos with filter */}
-        <div className="os-more">
-          <div className="os-more__head">
-            <h3 className="os-more__title">{filter === "All" ? "All repositories" : `${filter} repositories`}</h3>
-            <div className="os-more__filters" role="tablist" aria-label="Filter by language">
-              {LANG_FILTERS.map((f) => (
-                <button
-                  key={f}
-                  className={`os-filter ${filter === f ? "is-active" : ""}`}
-                  onClick={() => setFilter(f)}
-                  role="tab"
-                  aria-selected={filter === f}
-                >
-                  {f === "All" ? t("os.lang.all") : f}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <ul className="repo-mini">
-            {otherRepos.length === 0 && (
-              <li className="repo-mini__empty mono">{data ? "—" : t("os.loading")}</li>
-            )}
-            {otherRepos.map((r) => {
-              const blurb = blurbFor(r.name);
-              const desc = blurb ? L(blurb) : r.description || "—";
-              return (
-                <li key={r.name} className={`repo-mini__item ${blurb ? "is-featured" : ""}`}>
-                  <a href={r.url} target="_blank" rel="noreferrer">
-                    <span className="repo-mini__name mono">{r.name}</span>
-                    <span className="repo-mini__desc">{desc}</span>
-                    <span className="repo-mini__meta mono">
-                      {r.language && (
-                        <>
-                          <span className="lang-dot" style={{ background: LANG_COLOR[r.language] ?? "var(--fg-4)" }} />
-                          {r.language}
-                        </>
-                      )}
-                      <span className="dim">★ {formatStars(r.stars)}</span>
+        <div className="oss__grid">
+          <div className="oss__main">
+            <h3 className="sub-title reveal">{t(profile.sectionMeta.flagshipGroup)}</h3>
+            <ul className="repo-list">
+              {flagship.map((item, i) => (
+                <li key={item.name} className="reveal" style={{ "--i": i % 3 } as React.CSSProperties}>
+                  <a className="repo" href={item.url} target="_blank" rel="noopener noreferrer">
+                    <span className="repo__name">
+                      {item.name}
+                      <ArrowUpRight />
                     </span>
+                    <span className="repo__desc">{t(item.description)}</span>
+                    <span className="repo__lang">{item.language}</span>
                   </a>
                 </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="oss__side">
+            <h3 className="sub-title reveal">{t(profile.sectionMeta.upstreamGroup)}</h3>
+            <ul className="pr-list">
+              {prs.map((item, i) => {
+                const [repo, num] = item.name.split(" #");
+                const merged = item.status === "Merged";
+                return (
+                  <li key={item.name} className="reveal" style={{ "--i": i % 3 } as React.CSSProperties}>
+                    <a className="pr" href={item.url} target="_blank" rel="noopener noreferrer">
+                      <span className="pr__top">
+                        <span className="pr__repo">{repo}</span>
+                        <span className="pr__num num">#{num}</span>
+                        <span className="pr__status" data-merged={merged ? "true" : "false"}>
+                          {prStatus(item.status)}
+                        </span>
+                      </span>
+                      <span className="pr__desc">{stripZhPrefix(t(item.description))}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        <div className="also reveal">
+          <h3 className="sub-title">{t(profile.sectionMeta.alsoGroup)}</h3>
+          <div className="also__groups">
+            {ALSO_ORDER.map((cat) => {
+              const items = listed.filter((item) => item.category === cat && !item.flagship);
+              const label = softwareCategories.find((c) => c.id === cat)?.label;
+              if (!items.length || !label) return null;
+              return (
+                <div key={cat} className="also__group">
+                  <p className="also__label">{t(label)}</p>
+                  <ul className="also__list">
+                    {items.map((item) => (
+                      <li key={item.name}>
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="also__link">
+                          <span className="also__name">{item.name}</span>
+                          <span className="also__desc">{t(item.description)}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               );
             })}
-          </ul>
-
-          <a className="link-arrow os-more__cta" href={profile.github.url} target="_blank" rel="noreferrer">
-            {t("os.more")}
-            <span aria-hidden="true">→</span>
+          </div>
+          <a className="text-link also__all" href={profile.links.github} target="_blank" rel="noopener noreferrer">
+            {t(profile.sectionMeta.allRepos)}
+            <ArrowUpRight />
           </a>
         </div>
       </div>
     </section>
   );
-}
+};

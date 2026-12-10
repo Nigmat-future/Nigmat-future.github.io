@@ -1,62 +1,61 @@
-import { useI18n } from "../i18n/LanguageContext";
+import React from "react";
 import { profile } from "../data/profile";
+import { ArrowUp, ArrowUpRight } from "../components/Icons";
+import { useLanguage } from "../i18n/LanguageContext";
 
-export function Contact() {
-  const { lang, t } = useI18n();
+export const Contact: React.FC = () => {
+  const { t } = useLanguage();
+  const links = [
+    { label: "GitHub", url: profile.links.github },
+    { label: "ResearchGate", url: profile.links.researchgate },
+    { label: "PubMed", url: profile.links.pubmed },
+  ];
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="contact">
-      <div className="shell">
-        <div className="contact__panel" data-reveal>
-          <div className="contact__glow" aria-hidden="true" />
-          <p className="eyebrow"><span>{t("contact.eyebrow").trim()}</span></p>
-          <h2 id="contact-title">{t("contact.title")}</h2>
-          <p className="contact__lede">{t("contact.lede")}</p>
+    <footer id="contact" className="contact" aria-labelledby="contact-title">
+      <div className="container">
+        <h2 id="contact-title" className="contact__eyebrow reveal">
+          {t(profile.sectionMeta.closeHeading)}
+        </h2>
+        <blockquote className="contact__quote reveal" style={{ "--i": 1 } as React.CSSProperties}>
+          <p>
+            <span className="contact__mark" aria-hidden="true">{"“"}</span>
+            {t(profile.sectionMeta.closeQuote)}
+            <span className="contact__mark" aria-hidden="true">{"”"}</span>
+          </p>
+        </blockquote>
 
-          <div className="contact__channels">
-            <a className="contact__channel" href={`mailto:${profile.email}`}>
-              <span className="contact__ch-label mono">{t("contact.email")}</span>
-              <span className="contact__ch-value">{profile.email}</span>
-            </a>
-            <a className="contact__channel" href={profile.phoneHref}>
-              <span className="contact__ch-label mono">{t("contact.phone")}</span>
-              <span className="contact__ch-value">{profile.phone}</span>
-            </a>
-            <a className="contact__channel" href={profile.github.url} target="_blank" rel="noreferrer">
-              <span className="contact__ch-label mono">{t("contact.github")}</span>
-              <span className="contact__ch-value">@{profile.github.handle}</span>
-            </a>
-            <a className="contact__channel" href={profile.researchgate.url} target="_blank" rel="noreferrer">
-              <span className="contact__ch-label mono">{t("contact.rg")}</span>
-              <span className="contact__ch-value">Nigmat Rahim ↗</span>
-            </a>
+        <div className="contact__grid">
+          <p className="contact__letter reveal" style={{ "--i": 2 } as React.CSSProperties}>
+            {t(profile.sectionMeta.closeLetter)}
+          </p>
+          <div className="contact__side reveal" style={{ "--i": 3 } as React.CSSProperties}>
+            <p className="contact__note">{t(profile.sectionMeta.contactNote)}</p>
+            <ul className="contact__links">
+              {links.map((link) => (
+                <li key={link.label}>
+                  <a className="contact__link" href={link.url} target="_blank" rel="noopener noreferrer">
+                    <span>{link.label}</span>
+                    <ArrowUpRight />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <a className="btn btn--primary contact__mail" href={`mailto:${profile.email}`}>
-            {t("contact.email")} →
-          </a>
         </div>
 
-        <footer className="footer">
-          <div className="footer__top">
-            <div className="footer__brand">
-              <span className="footer__mark mono" aria-hidden="true">∮</span>
-              <div>
-                <p className="footer__name">{profile.name}</p>
-                <p className="footer__tag mono">{t("footer.tag")}</p>
-              </div>
-            </div>
-            <div className="footer__greek">
-              <p className="footer__greek-line">{t("footer.greek")}</p>
-              <p className="footer__greek-tr mono">{t("footer.greek.tr")}</p>
-            </div>
-          </div>
-          <div className="footer__bottom mono">
-            <span>© {new Date().getFullYear()} {profile.name}. {t("footer.rights")}</span>
-            <span className="footer__built">{t("footer.built")}</span>
-          </div>
-        </footer>
+        <div className="colophon">
+          <span className="colophon__name">
+            <span className="seal seal--small" aria-hidden="true">{profile.shortMark}</span>
+            {t(profile.name)}
+          </span>
+          <span className="colophon__place">{t(profile.placeDate)}</span>
+          <a className="text-link colophon__top" href="#top">
+            {t(profile.sectionMeta.backToTop)}
+            <ArrowUp />
+          </a>
+        </div>
       </div>
-    </section>
+    </footer>
   );
-}
+};

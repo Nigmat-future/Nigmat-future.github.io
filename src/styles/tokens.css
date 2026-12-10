@@ -1,0 +1,51 @@
+/* Dark field: lacquer black, ivory ink, one cinnabar accent. */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: oklch(17% 0.008 48);
+  --bg-raise: oklch(20.5% 0.009 48);
+  --bg-sunk: oklch(14.5% 0.007 48);
+
+  /* Ink */
+  --fg: oklch(93.5% 0.014 82);
+  --fg-2: oklch(80% 0.013 78);
+  --fg-3: oklch(66.5% 0.012 72);
+  --fg-4: oklch(54% 0.01 70);
+
+  /* Rules */
+  --rule: oklch(93.5% 0.014 82 / 0.1);
+  --rule-2: oklch(93.5% 0.014 82 / 0.18);
+  --rule-3: oklch(93.5% 0.014 82 / 0.32);
+
+  /* Cinnabar */
+  --accent: oklch(60% 0.175 33);
+  --accent-text: oklch(72% 0.125 40);
+  --accent-wash: oklch(60% 0.175 33 / 0.14);
+
+  /* Type */
+  --font-display: "Newsreader", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --font-body: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.07rem + 0.3vw, 1.3rem);
+  --step-2: clamp(1.35rem, 1.2rem + 0.65vw, 1.75rem);
+  --step-3: clamp(1.75rem, 1.45rem + 1.3vw, 2.6rem);
+  --step-4: clamp(2.3rem, 1.75rem + 2.4vw, 3.9rem);
+  --step-5: clamp(3.1rem, 2rem + 5.2vw, 7.4rem);
+
+  /* Space */
+  --gutter: clamp(20px, 4.5vw, 72px);
+  --container: 1360px;
+  --section: clamp(96px, 12vw, 184px);
+  --nav-h: 68px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 160ms;
+  --dur-2: 320ms;
+  --dur-3: 720ms;
+}
