@@ -97,7 +97,6 @@
   text-transform: uppercase;
   color: var(--fg-3);
 }
-html[lang="zh-CN"] .sub-title { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.08em; font-size: 0.84rem; }
 .sub-title__count { font-size: 0.84rem; letter-spacing: 0; color: var(--fg-4); }
 
 /* ---------- Navigation ---------- */
@@ -139,7 +138,6 @@ html[lang="zh-CN"] .sub-title { font-family: var(--font-body); font-weight: 500;
   letter-spacing: -0.005em;
   white-space: nowrap;
 }
-html[lang="zh-CN"] .nav__name { font-family: "Noto Serif SC", var(--font-display); font-weight: 500; font-size: 1.02rem; }
 
 .nav__links { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 36px); margin-left: auto; }
 .nav__link {
@@ -164,20 +162,6 @@ html[lang="zh-CN"] .nav__name { font-family: "Noto Serif SC", var(--font-display
 .nav__link[aria-current] { color: var(--fg); }
 .nav__link[aria-current]::after { transform: translateX(-50%) scale(1); }
 @media (hover: hover) { .nav__link:hover { color: var(--fg); } }
-
-.nav__tools { display: flex; align-items: center; gap: 18px; }
-.lang { display: flex; align-items: center; gap: 10px; padding-left: clamp(8px, 1.6vw, 24px); }
-.lang__btn {
-  min-height: 44px;
-  padding: 0 2px;
-  font-size: 0.82rem;
-  letter-spacing: 0.04em;
-  color: var(--fg-4);
-  transition: color var(--dur-2) var(--ease-out);
-}
-.lang__btn[aria-pressed="true"] { color: var(--fg); }
-@media (hover: hover) { .lang__btn:hover { color: var(--fg-2); } }
-.lang__sep { width: 1px; height: 12px; background: var(--rule-3); }
 
 .nav__menu { display: none; width: 44px; height: 44px; margin-right: -10px; position: relative; }
 .nav__menu-icon,
@@ -226,7 +210,6 @@ html[lang="zh-CN"] .nav__name { font-family: "Noto Serif SC", var(--font-display
   font-size: clamp(2rem, 8vw, 2.6rem);
   line-height: 1.1;
 }
-html[lang="zh-CN"] .sheet__link { font-family: "Noto Serif SC", var(--font-display); font-weight: 500; font-size: clamp(1.6rem, 7vw, 2.1rem); }
 .sheet__index { font-family: var(--font-body); font-size: 0.8rem; color: var(--accent-text); }
 .sheet__foot { font-size: 0.84rem; color: var(--fg-3); }
 
@@ -304,13 +287,6 @@ html[lang="zh-CN"] .sheet__link { font-family: "Noto Serif SC", var(--font-displ
   letter-spacing: -0.03em;
   max-width: none;
 }
-html[lang="zh-CN"] .hero__name-part { white-space: nowrap; }
-html[lang="zh-CN"] .hero__name {
-  font-size: clamp(2.3rem, 1.3rem + 3.6vw, 4.7rem);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: 0.02em;
-}
 
 .hero__headline {
   margin-top: 28px;
@@ -322,14 +298,6 @@ html[lang="zh-CN"] .hero__name {
   line-height: 1.12;
   letter-spacing: -0.012em;
   color: var(--fg);
-}
-html[lang="zh-CN"] .hero__headline {
-  font-family: "Noto Serif SC", var(--font-display);
-  font-style: normal;
-  font-weight: 500;
-  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.2rem);
-  line-height: 1.4;
-  max-width: 16em;
 }
 
 .hero__lead {
@@ -358,7 +326,6 @@ html[lang="zh-CN"] .hero__headline {
   font-size: 1.05rem;
   color: var(--accent-text);
 }
-html[lang="zh-CN"] .plate__title { font-family: "Noto Serif SC", var(--font-display); font-style: normal; font-size: 0.95rem; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 0 14px; margin-top: 14px; }
 .legend__item {
@@ -531,7 +498,6 @@ html.is-lassoing * { cursor: crosshair !important; -webkit-user-select: none; us
   letter-spacing: -0.022em;
   line-height: 1;
 }
-html[lang="zh-CN"] .chapter__title { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; }
 .chapter__oneline {
   margin-top: 20px;
   max-width: 24ch;
@@ -540,13 +506,6 @@ html[lang="zh-CN"] .chapter__title { font-family: var(--font-display); font-weig
   font-weight: 300;
   line-height: 1.3;
   color: var(--fg-2);
-}
-html[lang="zh-CN"] .chapter__oneline {
-  font-family: "Noto Serif SC", var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
-  line-height: 1.6;
-  max-width: 22em;
 }
 .chapter__venue { margin-top: 26px; display: grid; gap: 4px; font-size: 0.88rem; line-height: 1.5; color: var(--fg-3); }
 .chapter__role { color: var(--fg-2); }
@@ -569,7 +528,6 @@ html[lang="zh-CN"] .chapter__oneline {
   text-transform: uppercase;
   color: var(--fg-3);
 }
-html[lang="zh-CN"] .field dt { font-size: 0.84rem; letter-spacing: 0.08em; padding-top: 0.2em; }
 .field dd { margin: 0; min-width: 0; }
 .field__prose { max-width: 60ch; font-size: var(--step-0); line-height: 1.68; color: var(--fg-2); }
 .field__prose--lead { font-size: var(--step-1); line-height: 1.5; color: var(--fg); }
@@ -642,10 +600,8 @@ html[lang="zh-CN"] .field dt { font-size: 0.84rem; letter-spacing: 0.08em; paddi
 
 .lab-plate { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 96px); align-items: start; }
 .lab-plate__kicker { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--accent-text); }
-html[lang="zh-CN"] .lab-plate__kicker { font-family: "Noto Serif SC", var(--font-display); font-style: normal; font-size: 0.95rem; }
 .lab-plate__title { margin-top: 10px; font-size: var(--step-3); font-weight: 400; letter-spacing: -0.018em; line-height: 1.05; }
 .lab-plate__lede { margin-top: 16px; max-width: 46ch; color: var(--fg-2); line-height: 1.62; }
-html[lang="zh-CN"] .lab-plate__lede { max-width: 30em; line-height: 1.8; }
 .lab-plate__label {
   font-size: 0.72rem;
   font-weight: 500;
@@ -654,7 +610,6 @@ html[lang="zh-CN"] .lab-plate__lede { max-width: 30em; line-height: 1.8; }
   text-transform: uppercase;
   color: var(--fg-3);
 }
-html[lang="zh-CN"] .lab-plate__label { font-size: 0.82rem; letter-spacing: 0.08em; }
 .lab-plate__controls { margin-top: 30px; }
 .lab-plate__note { margin-top: 14px; font-size: 0.8rem; line-height: 1.5; color: var(--fg-4); }
 
@@ -730,7 +685,6 @@ html[lang="zh-CN"] .lab-plate__label { font-size: 0.82rem; letter-spacing: 0.08e
 .readout-fig__label,
 .readout-fig__tick { fill: var(--fg-3); font-family: var(--font-body); font-size: 12px; }
 .readout-fig__cap { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 0.76rem; color: var(--fg-3); }
-html[lang="zh-CN"] .readout-fig__cap { font-size: 0.8rem; }
 .readout-fig__stat { margin-left: auto; color: var(--fg-2); }
 .key { display: inline-flex; align-items: center; gap: 7px; }
 .key::before { content: ""; width: 9px; height: 9px; }
@@ -767,7 +721,6 @@ html[lang="zh-CN"] .readout-fig__cap { font-size: 0.8rem; }
 .gate-step__title { flex: 1 1 auto; font-size: 0.97rem; line-height: 1.4; }
 .gate-step__state { flex: none; font-size: 0.8rem; color: var(--fg-3); }
 .gate-step__body { max-width: 46ch; padding: 0 0 14px calc(2ch + 16px); font-size: 0.9rem; line-height: 1.6; color: var(--fg-2); }
-html[lang="zh-CN"] .gate-step__body { line-height: 1.75; }
 .gate-tools { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
 .chip--sm { min-height: 36px; padding: 0 15px; font-size: 0.84rem; }
 @media (pointer: coarse) { .chip--sm { min-height: 44px; } }
@@ -875,7 +828,6 @@ html[lang="zh-CN"] .gate-step__body { line-height: 1.75; }
   letter-spacing: -0.004em;
   text-wrap: pretty;
 }
-html[lang="zh-CN"] .pub__title { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.004em; line-height: 1.34; }
 .pub__title a {
   background-image: linear-gradient(var(--accent-text), var(--accent-text));
   background-size: 0% 1px;
@@ -960,7 +912,6 @@ html[lang="zh-CN"] .pub__title { font-family: var(--font-display); font-weight: 
   text-transform: uppercase;
   color: var(--fg-3);
 }
-html[lang="zh-CN"] .pr__status { font-size: 0.78rem; letter-spacing: 0.04em; }
 .pr__status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fg-3); }
 .pr__status[data-merged="true"] { color: var(--accent-text); }
 .pr__status[data-merged="true"]::before { background: var(--accent); box-shadow: none; }
@@ -976,7 +927,6 @@ html[lang="zh-CN"] .pr__status { font-size: 0.78rem; letter-spacing: 0.04em; }
   font-style: italic;
   color: var(--fg-2);
 }
-html[lang="zh-CN"] .also__label { font-family: "Noto Serif SC", var(--font-display); font-style: normal; font-size: 0.98rem; font-weight: 500; }
 .also__link { display: grid; gap: 1px; padding: 8px 0; }
 .also__name { font-size: 0.92rem; font-weight: 500; color: var(--fg); transition: color var(--dur-2) var(--ease-out); }
 .also__desc { font-size: 0.84rem; line-height: 1.45; color: var(--fg-3); }
@@ -1010,7 +960,6 @@ html[lang="zh-CN"] .also__label { font-family: "Noto Serif SC", var(--font-displ
 .entry { display: grid; gap: 3px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
 .entry__period { margin-bottom: 6px; font-size: 0.8rem; letter-spacing: 0.02em; color: var(--fg-3); }
 .entry__title { font-family: var(--font-display); font-size: 1.24rem; line-height: 1.3; color: var(--fg); }
-html[lang="zh-CN"] .entry__title { font-family: "Noto Serif SC", var(--font-display); font-weight: 500; font-size: 1.06rem; line-height: 1.5; }
 .entry__org { font-size: 0.9rem; line-height: 1.5; color: var(--fg-2); }
 .entry__detail { margin-top: 4px; font-size: 0.88rem; line-height: 1.55; color: var(--fg-3); }
 
@@ -1023,7 +972,6 @@ html[lang="zh-CN"] .entry__title { font-family: "Noto Serif SC", var(--font-disp
   border-top: 1px solid var(--rule-2);
 }
 .skills__row dt { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-3); }
-html[lang="zh-CN"] .skills__row dt { font-size: 0.84rem; letter-spacing: 0.08em; }
 .skills__row dd { margin: 10px 0 0; max-width: 56ch; color: var(--fg-2); }
 
 /* ---------- Correspondence ---------- */
@@ -1045,7 +993,6 @@ html[lang="zh-CN"] .skills__row dt { font-size: 0.84rem; letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fg-3);
 }
-html[lang="zh-CN"] .contact__eyebrow { font-family: var(--font-body); font-weight: 500; letter-spacing: 0.08em; font-size: 0.86rem; line-height: 1.4; }
 .contact__eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); flex: none; }
 
 .contact__quote { margin: 30px 0 0; }
@@ -1057,14 +1004,6 @@ html[lang="zh-CN"] .contact__eyebrow { font-family: var(--font-body); font-weigh
   line-height: 1;
   letter-spacing: -0.03em;
   text-wrap: balance;
-}
-html[lang="zh-CN"] .contact__quote p {
-  max-width: 12em;
-  font-family: "Noto Serif SC", var(--font-display);
-  font-size: clamp(2rem, 1.2rem + 3.6vw, 5rem);
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: 0.02em;
 }
 .contact__mark { color: var(--accent); }
 
@@ -1088,6 +1027,7 @@ html[lang="zh-CN"] .contact__quote p {
   font-family: var(--font-display);
   font-size: var(--step-2);
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
   transition: color var(--dur-2) var(--ease-out), padding var(--dur-2) var(--ease-out);
 }
 .contact__link .icon { width: 14px; height: 14px; color: var(--fg-3); }
@@ -1121,7 +1061,6 @@ html[lang="zh-CN"] .contact__quote p {
 @media (max-width: 960px) {
   .nav__links { display: none; }
   .nav__menu { display: block; }
-  .lang { padding-left: 0; }
 
   .hero { display: block; min-height: auto; padding-bottom: 56px; }
   .hero__plate { position: relative; inset: auto; height: min(58svh, 520px); min-height: 360px; z-index: 0; }
@@ -1166,8 +1105,6 @@ html[lang="zh-CN"] .contact__quote p {
 @media (max-width: 640px) {
   :root { --nav-h: 60px; }
   .nav__brand { font-size: 1.02rem; gap: 10px; }
-  html[lang="zh-CN"] .nav__name { font-size: 0.94rem; }
-  .nav__tools { gap: 8px; }
 
   .hero__plate { height: 52svh; min-height: 320px; }
   /* The label takes its own line so the six chips fit on one. */

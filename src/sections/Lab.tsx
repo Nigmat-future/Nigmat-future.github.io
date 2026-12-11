@@ -1,6 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { labMeta } from "../data/lab";
-import { useLanguage } from "../i18n/LanguageContext";
 import { PlateBoundary } from "../components/PlateBoundary";
 
 // Each plate is its own chunk, fetched only when the section comes near the viewport.
@@ -15,7 +14,6 @@ const plates = [
 ];
 
 export const Lab: React.FC = () => {
-  const { t } = useLanguage();
   const ref = useRef<HTMLElement>(null);
   const [armed, setArmed] = useState(false);
 
@@ -39,17 +37,17 @@ export const Lab: React.FC = () => {
     return () => io.disconnect();
   }, []);
 
-  const fallback = <div className="lab__loading">{t(labMeta.loading)}</div>;
-  const failed = <div className="lab__loading">{t(labMeta.failed)}</div>;
+  const fallback = <div className="lab__loading">{labMeta.loading}</div>;
+  const failed = <div className="lab__loading">{labMeta.failed}</div>;
 
   return (
     <section ref={ref} id="lab" className="section lab" aria-labelledby="lab-title">
       <div className="container">
         <header className="section-head lab__head reveal">
           <h2 id="lab-title" className="section-head__title">
-            {t(labMeta.title)}
+            {labMeta.title}
           </h2>
-          <p className="section-head__lead">{t(labMeta.lead)}</p>
+          <p className="section-head__lead">{labMeta.lead}</p>
         </header>
 
         <div className="lab__plates">

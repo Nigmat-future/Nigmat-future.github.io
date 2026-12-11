@@ -24,8 +24,8 @@
   --accent-wash: oklch(60% 0.175 33 / 0.14);
 
   /* Type */
-  --font-display: "Newsreader", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
-  --font-body: "Geist", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: "Geist", system-ui, -apple-system, sans-serif;
 
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);

@@ -2,9 +2,8 @@ import { useEffect } from "react";
 
 /**
  * Adds `is-in` to every `.reveal` element once it scrolls into view.
- * Re-scans when `key` changes so content swapped in by the language toggle is covered.
  */
-export function useReveal(key: unknown) {
+export function useReveal() {
   useEffect(() => {
     const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal:not(.is-in)"));
     if (!("IntersectionObserver" in window)) {
@@ -24,5 +23,5 @@ export function useReveal(key: unknown) {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [key]);
+  }, []);
 }

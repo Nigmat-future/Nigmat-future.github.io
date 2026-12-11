@@ -2,7 +2,7 @@ import { POP, type Poly, type Pt } from "./sim";
 
 export const INK = "236,228,214";
 export const CINNABAR = "228,100,72";
-const FONT = `Geist, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif`;
+const FONT = `Geist, system-ui, sans-serif`;
 
 /* ---------- Layout ---------- */
 

@@ -2,12 +2,10 @@ import React from "react";
 import { profile } from "../data/profile";
 import { publications, type Publication } from "../data/publications";
 import { ArrowUpRight } from "../components/Icons";
-import { useLanguage } from "../i18n/LanguageContext";
 import { Formation } from "../story/Formation";
 import { pubsFigure } from "../story/figures";
 
 const PubRow: React.FC<{ item: Publication; i: number }> = ({ item, i }) => {
-  const { t } = useLanguage();
   const primary = item.links[0];
 
   return (
@@ -24,10 +22,10 @@ const PubRow: React.FC<{ item: Publication; i: number }> = ({ item, i }) => {
           )}
         </h4>
         <p className="pub__meta">
-          <span className="pub__type">{t(item.type)}</span>
+          <span className="pub__type">{item.type}</span>
           {item.venue && <span className="pub__venue">{item.venue}</span>}
-          {item.statusNote && <span className="pub__status">{t(item.statusNote)}</span>}
-          <span className="pub__role">{t(item.role)}</span>
+          {item.statusNote && <span className="pub__status">{item.statusNote}</span>}
+          <span className="pub__role">{item.role}</span>
         </p>
         {item.identifier && <p className="pub__id num">{item.identifier}</p>}
       </div>
@@ -35,7 +33,7 @@ const PubRow: React.FC<{ item: Publication; i: number }> = ({ item, i }) => {
         {item.links.map((link) => (
           <li key={link.url}>
             <a className="text-link" href={link.url} target="_blank" rel="noopener noreferrer">
-              {t(link.label)}
+              {link.label}
               <ArrowUpRight />
             </a>
           </li>
@@ -46,16 +44,15 @@ const PubRow: React.FC<{ item: Publication; i: number }> = ({ item, i }) => {
 };
 
 export const Publications: React.FC = () => {
-  const { t } = useLanguage();
   const groups = [
     {
       id: "published",
-      title: t(profile.sectionMeta.publishedGroup),
+      title: profile.sectionMeta.publishedGroup,
       items: publications.filter((p) => p.status === "published"),
     },
     {
       id: "in-review",
-      title: t(profile.sectionMeta.inReviewGroup),
+      title: profile.sectionMeta.inReviewGroup,
       items: publications.filter((p) => p.status !== "published"),
     },
   ];
@@ -65,17 +62,17 @@ export const Publications: React.FC = () => {
       <div className="container pubs__grid">
         <header className="section-head pubs__head reveal">
           <h2 id="publications-title" className="section-head__title">
-            {t(profile.sectionMeta.publicationsTitle)}
+            {profile.sectionMeta.publicationsTitle}
           </h2>
-          <p className="section-head__lead">{t(profile.sectionMeta.publicationsLead)}</p>
+          <p className="section-head__lead">{profile.sectionMeta.publicationsLead}</p>
           <Formation
             spec={pubsFigure(publications)}
             height={150}
             sticky=".pubs__head"
             caption={
               <>
-                <span className="story-key story-key--filled">{t(profile.sectionMeta.publishedGroup)}</span>
-                <span className="story-key story-key--open">{t(profile.sectionMeta.inReviewGroup)}</span>
+                <span className="story-key story-key--filled">{profile.sectionMeta.publishedGroup}</span>
+                <span className="story-key story-key--open">{profile.sectionMeta.inReviewGroup}</span>
               </>
             }
           />

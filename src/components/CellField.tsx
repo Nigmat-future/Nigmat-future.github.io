@@ -1,11 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { cellStates, CINNABAR, FOCUS_STATE, markerGenes, pcaLayout, plateCopy } from "../data/atlas";
-import type { Lang } from "../i18n/LanguageContext";
 
 export type Embedding = "umap" | "pca";
 
 interface CellFieldProps {
-  lang: Lang;
   /** State highlighted from outside, such as the legend. Wins over the pointer. */
   focusId: string | null;
   /** Reports the state under the pointer so the legend can follow. */
@@ -215,7 +213,6 @@ function inPoly(x: number, y: number, poly: [number, number][]) {
 }
 
 export const CellField: React.FC<CellFieldProps> = ({
-  lang,
   focusId,
   onHoverChange,
   readoutRef,
@@ -228,28 +225,18 @@ export const CellField: React.FC<CellFieldProps> = ({
   const labelNameRef = useRef<HTMLSpanElement>(null);
   const labelCountRef = useRef<HTMLSpanElement>(null);
   const focusRef = useRef<string | null>(focusId);
-  const langRef = useRef<Lang>(lang);
   const hoverCbRef = useRef(onHoverChange);
   const kickRef = useRef<() => void>(() => {});
-  const relayoutRef = useRef<() => void>(() => {});
   const embedRef = useRef<(e: Embedding) => void>(() => {});
   const colorRef = useRef<(c: string) => void>(() => {});
-  const summaryRef = useRef<() => void>(() => {});
   const initial = useRef({ embedding, colorBy });
 
   focusRef.current = focusId;
-  langRef.current = lang;
   hoverCbRef.current = onHoverChange;
 
   useEffect(() => {
     kickRef.current();
   }, [focusId]);
-
-  // Copy width changes with the language, so the free region for the plot moves.
-  useEffect(() => {
-    relayoutRef.current();
-    summaryRef.current();
-  }, [lang]);
 
   useEffect(() => {
     embedRef.current(embedding);
@@ -426,7 +413,6 @@ export const CellField: React.FC<CellFieldProps> = ({
         el.dataset.on = "false";
         return;
       }
-      const L = langRef.current;
       const ex = expression.get(color.cur);
       const counts = cellStates.map(() => 0);
       let total = 0;
@@ -438,8 +424,8 @@ export const CellField: React.FC<CellFieldProps> = ({
         .filter((x, k) => k === 0 || x.share >= 0.08)
         .slice(0, ex ? 1 : 2);
       const parts = top
-        .map((x) => `${cellStates[x.si].label[L]} ${Math.round(x.share * 100)}%`)
-        .join(L === "zh" ? "，" : ", ");
+        .map((x) => `${cellStates[x.si].label} ${Math.round(x.share * 100)}%`)
+        .join(", ");
       let gene = "";
       if (ex) {
         let si = 0;
@@ -448,12 +434,11 @@ export const CellField: React.FC<CellFieldProps> = ({
         for (let i = 0; i < n; i++) {
           if (sel[i]) { si += ex.value[i]; ni++; } else so += ex.value[i];
         }
-        gene = plateCopy.geneInside(color.cur, (si / Math.max(1, ni)).toFixed(2), (so / Math.max(1, n - ni)).toFixed(2))[L];
+        gene = plateCopy.geneInside(color.cur, (si / Math.max(1, ni)).toFixed(2), (so / Math.max(1, n - ni)).toFixed(2));
       }
-      el.textContent = plateCopy.lassoed(total, parts, gene)[L];
+      el.textContent = plateCopy.lassoed(total, parts, gene);
       el.dataset.on = "true";
     };
-    summaryRef.current = writeSummary;
 
     const clearLasso = () => {
       if (!lasso.sel && !lasso.drawing) return;
@@ -704,9 +689,9 @@ export const CellField: React.FC<CellFieldProps> = ({
         ctx.font = "500 10px Geist, system-ui, sans-serif";
         ctx.textBaseline = "top";
         ctx.textAlign = "left";
-        ctx.fillText(langRef.current === "zh" ? "低" : "low", x1 - bw, y + 7);
+        ctx.fillText("low", x1 - bw, y + 7);
         ctx.textAlign = "right";
-        ctx.fillText(langRef.current === "zh" ? "高" : "high", x1, y + 7);
+        ctx.fillText("high", x1, y + 7);
         ctx.textAlign = "left";
       };
       if (color.fade < 1) drawKey(color.prev, 1 - color.fade);
@@ -721,10 +706,8 @@ export const CellField: React.FC<CellFieldProps> = ({
       const label = labelRef.current;
       if (label && labelState !== null) {
         const st = cellStates[labelState];
-        const name = st.label[langRef.current];
-        const count = langRef.current === "zh"
-          ? `${st.count.toLocaleString("en-US")} 个细胞`
-          : `${st.count.toLocaleString("en-US")} cells`;
+        const name = st.label;
+        const count = `${st.count.toLocaleString("en-US")} cells`;
         let textChanged = false;
         if (labelNameRef.current && labelNameRef.current.textContent !== name) {
           labelNameRef.current.textContent = name;
@@ -819,14 +802,6 @@ export const CellField: React.FC<CellFieldProps> = ({
     };
     kickRef.current = () => {
       if (reduced) frame(performance.now());
-    };
-    relayoutRef.current = () => {
-      // Wait a frame so the new language has been laid out before measuring.
-      requestAnimationFrame(() => {
-        layout();
-        placement.state = -1;
-        if (reduced || !running) frame(performance.now());
-      });
     };
     embedRef.current = (next) => {
       if (next === embed.target) return;

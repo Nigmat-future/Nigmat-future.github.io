@@ -1,13 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLanguage } from "../../i18n/LanguageContext";
 import { cloneCopy as C } from "./copy";
-import type { Localized } from "../../data/profile";
 import { mixSeed, mulberry32 } from "../../lib/random";
 import { useWidth } from "../../lib/useWidth";
 import * as S from "./sim";
 import { ageGhosts, drawBench, lineageCss, type BenchView } from "./render";
 
-type Note = { id: number; text: Localized };
+type Note = { id: number; text: string };
 type Readout =
   | { kind: "share"; pre: number[]; post: number[] | null }
   | { kind: "enrich"; a: number[]; b: number[] }
@@ -39,11 +37,10 @@ function dishesOf(view: BenchView | null): S.Dish[] {
 
 /* ---------- Readout charts (decorative; the notebook carries the numbers) ---------- */
 
-const ShareBars: React.FC<{ pre: number[]; post: number[] | null; W: number; t: (v: Localized) => string }> = ({
+const ShareBars: React.FC<{ pre: number[]; post: number[] | null; W: number }> = ({
   pre,
   post,
   W,
-  t,
 }) => {
   const tp = pre.reduce((a, b) => a + b, 0) || 1;
   const ts = post ? post.reduce((a, b) => a + b, 0) || 1 : 1;
@@ -80,22 +77,21 @@ const ShareBars: React.FC<{ pre: number[]; post: number[] | null; W: number; t: 
       <figcaption className="readout-fig__cap">
         {ss ? (
           <>
-            <span className="key key--pre">{t(C.barsBefore)}</span>
-            <span className="key key--post">{t(C.barsAfter)}</span>
+            <span className="key key--pre">{C.barsBefore}</span>
+            <span className="key key--post">{C.barsAfter}</span>
           </>
         ) : (
-          <span>{t(C.barsNow)}</span>
+          <span>{C.barsNow}</span>
         )}
       </figcaption>
     </figure>
   );
 };
 
-const EnrichRows: React.FC<{ a: number[]; b: number[]; W: number; t: (v: Localized) => string; labels: [string, string] }> = ({
+const EnrichRows: React.FC<{ a: number[]; b: number[]; W: number; labels: [string, string] }> = ({
   a,
   b,
   W,
-  t,
   labels,
 }) => {
   const rowH = 36;
@@ -135,17 +131,16 @@ const EnrichRows: React.FC<{ a: number[]; b: number[]; W: number; t: (v: Localiz
         {row(b, rowH * 1.5 + 4, labels[1])}
       </svg>
       <figcaption className="readout-fig__cap">
-        <span>{t(C.enrichTitle)}</span>
+        <span>{C.enrichTitle}</span>
       </figcaption>
     </figure>
   );
 };
 
-const CultureStrip: React.FC<{ counts: number[]; fano: number; W: number; t: (v: Localized) => string }> = ({
+const CultureStrip: React.FC<{ counts: number[]; fano: number; W: number }> = ({
   counts,
   fano,
   W,
-  t,
 }) => {
   const H = 64;
   const max = Math.max(10, ...counts);
@@ -168,9 +163,9 @@ const CultureStrip: React.FC<{ counts: number[]; fano: number; W: number; t: (v:
         </text>
       </svg>
       <figcaption className="readout-fig__cap">
-        <span>{t(C.stripTitle)}</span>
+        <span>{C.stripTitle}</span>
         <span className="readout-fig__stat num">
-          {t(C.fanoLabel)} = {fano.toFixed(1)}
+          {C.fanoLabel} = {fano.toFixed(1)}
         </span>
       </figcaption>
     </figure>
@@ -180,7 +175,6 @@ const CultureStrip: React.FC<{ counts: number[]; fano: number; W: number; t: (v:
 /* ---------- Plate ---------- */
 
 const CloneOrState: React.FC = () => {
-  const { lang, t } = useLanguage();
   const [seed, setSeed] = useState(freshSeed);
   const world = useMemo(() => S.worldFor(seed), [seed]);
   const [viewKind, setViewKind] = useState<BenchView["kind"]>("dish");
@@ -202,7 +196,6 @@ const CloneOrState: React.FC = () => {
   const holidayFlag = useRef(false);
   const noteId = useRef(0);
   const sizeRef = useRef({ w: 1, h: 1, dpr: 1 });
-  const labelsRef = useRef({ a: "A", b: "B" });
   const revealRef = useRef(false);
   const reduced = useRef(prefersReduced());
   const firstStepRef = useRef<HTMLButtonElement>(null);
@@ -222,7 +215,6 @@ const CloneOrState: React.FC = () => {
   });
 
   worldRef.current = world;
-  labelsRef.current = { a: t(C.dishA), b: t(C.dishB) };
   revealRef.current = guess !== null;
 
   const draw = useCallback(() => {
@@ -236,8 +228,8 @@ const CloneOrState: React.FC = () => {
     drawBench(ctx, w, h, view, {
       wash: eng.current.wash,
       reveal: revealRef.current,
-      labelA: labelsRef.current.a,
-      labelB: labelsRef.current.b,
+      labelA: C.dishA,
+      labelB: C.dishB,
     });
   }, []);
 
@@ -314,9 +306,8 @@ const CloneOrState: React.FC = () => {
 
   const nextRand = () => mulberry32(mixSeed(seed, ++exp.current));
   // One entry per experiment, newest first, so the latest result sits at the top of the notebook.
-  const addNote = (...parts: Localized[]) => {
-    const text: Localized = { en: parts.map((p) => p.en).join(" "), zh: parts.map((p) => p.zh).join("") };
-    setNotes((list) => [{ id: ++noteId.current, text }, ...list].slice(0, 6));
+  const addNote = (...parts: string[]) => {
+    setNotes((list) => [{ id: ++noteId.current, text: parts.join(" ") }, ...list].slice(0, 6));
   };
 
   // A new world: grow the founding dish.
@@ -389,10 +380,9 @@ const CloneOrState: React.FC = () => {
     else firstStepRef.current?.focus();
   }, [guess, seed]);
 
-  // Labels inside the canvas follow the language.
   useEffect(() => {
     draw();
-  }, [lang, guess, draw]);
+  }, [guess, draw]);
 
   const ensureDishView = () => {
     if (viewRef.current?.kind === "dish") return viewRef.current.dish;
@@ -542,16 +532,16 @@ const CloneOrState: React.FC = () => {
     <div ref={rootRef} className="lab-plate" data-plate="clone">
       <div className="lab-plate__col lab-plate__col--text">
         <div className="lab-plate__intro">
-          <p className="lab-plate__kicker">{t(C.kicker)}</p>
+          <p className="lab-plate__kicker">{C.kicker}</p>
           <h3 id="plate-clone-title" className="lab-plate__title">
-            {t(C.title)}
+            {C.title}
           </h3>
-          <p className="lab-plate__lede">{t(C.lede)}</p>
+          <p className="lab-plate__lede">{C.lede}</p>
         </div>
 
         <div className="lab-plate__controls">
         <p className="lab-plate__label" id="clone-protocol">
-          {t(C.protocolLabel)}
+          {C.protocolLabel}
         </p>
         <ol className="protocol" aria-labelledby="clone-protocol">
           {steps.map((s, i) => (
@@ -564,7 +554,7 @@ const CloneOrState: React.FC = () => {
                 aria-disabled={busy}
               >
                 <span className="protocol__n num">{String(i + 1).padStart(2, "0")}</span>
-                <span className="protocol__label">{t(s.label)}</span>
+                <span className="protocol__label">{s.label}</span>
               </button>
             </li>
           ))}
@@ -572,16 +562,16 @@ const CloneOrState: React.FC = () => {
         </div>
 
         <div className="lab-plate__decide">
-        <div className="verdict" role="group" aria-label={t(C.callLabel)} aria-live="polite">
+        <div className="verdict" role="group" aria-label={C.callLabel} aria-live="polite">
           {guess === null ? (
             <>
-              <p className="lab-plate__label">{t(C.callLabel)}</p>
+              <p className="lab-plate__label">{C.callLabel}</p>
               <div className="verdict__choices">
                 <button type="button" className="chip" onClick={() => call("heritable")} aria-disabled={busy}>
-                  {t(C.heritable)}
+                  {C.heritable}
                 </button>
                 <button type="button" className="chip" onClick={() => call("reversible")} aria-disabled={busy}>
-                  {t(C.reversible)}
+                  {C.reversible}
                 </button>
               </div>
             </>
@@ -589,10 +579,9 @@ const CloneOrState: React.FC = () => {
             <div className="verdict__result">
               <p>
                 <strong className={guess === world ? "verdict__right" : "verdict__wrong"}>
-                  {t(guess === world ? C.right : C.wrong)}
-                </strong>
-                {lang === "zh" ? "" : " "}
-                {revealText && t(revealText)}
+                  {guess === world ? C.right : C.wrong}
+                </strong>{" "}
+                {revealText}
               </p>
               <div className="verdict__after">
                 <button
@@ -602,43 +591,43 @@ const CloneOrState: React.FC = () => {
                   onClick={newWorld}
                   aria-disabled={busy}
                 >
-                  {t(C.newWorld)}
+                  {C.newWorld}
                 </button>
-                <span className="verdict__score num">{t(C.score(score.right, score.total))}</span>
+                <span className="verdict__score num">{C.score(score.right, score.total)}</span>
               </div>
             </div>
           )}
         </div>
 
         <details className="howto">
-          <summary>{t(C.howTitle)}</summary>
-          <p>{t(C.howBody)}</p>
+          <summary>{C.howTitle}</summary>
+          <p>{C.howBody}</p>
         </details>
-        <p className="lab-plate__note">{t(C.note)}</p>
+        <p className="lab-plate__note">{C.note}</p>
         </div>
       </div>
 
       <div className="lab-plate__col lab-plate__col--bench">
         <div ref={stageRef} className="bench__stage" data-view={viewKind}>
-          <canvas ref={canvasRef} className="bench__canvas" role="img" aria-label={t(C.canvasLabel)} />
+          <canvas ref={canvasRef} className="bench__canvas" role="img" aria-label={C.canvasLabel} />
         </div>
         <div className="bench__results">
         <div ref={readoutRef} className="bench__readout">
-          {readout?.kind === "share" && <ShareBars pre={readout.pre} post={readout.post} W={readoutW} t={t} />}
+          {readout?.kind === "share" && <ShareBars pre={readout.pre} post={readout.post} W={readoutW} />}
           {readout?.kind === "enrich" && (
-            <EnrichRows a={readout.a} b={readout.b} W={readoutW} t={t} labels={[t(C.dishA), t(C.dishB)]} />
+            <EnrichRows a={readout.a} b={readout.b} W={readoutW} labels={[C.dishA, C.dishB]} />
           )}
           {readout?.kind === "strip" && (
-            <CultureStrip counts={readout.counts} fano={readout.fano} W={readoutW} t={t} />
+            <CultureStrip counts={readout.counts} fano={readout.fano} W={readoutW} />
           )}
         </div>
         <div className="notebook">
-          <p className="lab-plate__label">{t(C.notebookLabel)}</p>
+          <p className="lab-plate__label">{C.notebookLabel}</p>
           <ol className="notebook__list" aria-live="polite" aria-relevant="additions">
             {notes.length === 0 ? (
-              <li className="notebook__empty">{t(C.notebookEmpty)}</li>
+              <li className="notebook__empty">{C.notebookEmpty}</li>
             ) : (
-              notes.map((n) => <li key={n.id}>{t(n.text)}</li>)
+              notes.map((n) => <li key={n.id}>{n.text}</li>)
             )}
           </ol>
         </div>

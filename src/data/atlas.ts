@@ -1,5 +1,3 @@
-import type { Localized } from "./profile";
-
 /**
  * Hand-placed layout for the hero plate. It imitates the shape of a UMAP from a
  * myeloma marrow niche; every point is simulated and the caption says so.
@@ -28,7 +26,7 @@ export type Arc = {
 
 export interface CellState {
   id: string;
-  label: Localized;
+  label: string;
   count: number;
   tint: [number, number, number];
   parts: (Blob | Arc)[];
@@ -47,7 +45,7 @@ export const FOCUS_STATE = "cd8act";
 export const cellStates: CellState[] = [
   {
     id: "plasma",
-    label: { en: "Malignant plasma cells", zh: "恶性浆细胞" },
+    label: "Malignant plasma cells",
     count: 1270,
     tint: IVORY,
     parts: [
@@ -58,7 +56,7 @@ export const cellStates: CellState[] = [
   },
   {
     id: "ery",
-    label: { en: "Erythroid progenitors", zh: "红系祖细胞" },
+    label: "Erythroid progenitors",
     count: 600,
     tint: ROSE,
     parts: [
@@ -68,7 +66,7 @@ export const cellStates: CellState[] = [
   },
   {
     id: "cd4",
-    label: { en: "CD4⁺ T cells", zh: "CD4⁺ T 细胞" },
+    label: "CD4⁺ T cells",
     count: 420,
     tint: ASH,
     parts: [
@@ -77,7 +75,7 @@ export const cellStates: CellState[] = [
   },
   {
     id: "cd8act",
-    label: { en: "CD8⁺ T cells, activated", zh: "活化 CD8⁺ T 细胞" },
+    label: "CD8⁺ T cells, activated",
     count: 430,
     tint: CINNABAR,
     parts: [
@@ -87,7 +85,7 @@ export const cellStates: CellState[] = [
   },
   {
     id: "cd8ex",
-    label: { en: "CD8⁺ T cells, exhausted", zh: "耗竭 CD8⁺ T 细胞" },
+    label: "CD8⁺ T cells, exhausted",
     count: 300,
     tint: ASH,
     parts: [
@@ -97,28 +95,28 @@ export const cellStates: CellState[] = [
   },
   {
     id: "nk",
-    label: { en: "NK cells", zh: "NK 细胞" },
+    label: "NK cells",
     count: 240,
     tint: ASH,
     parts: [{ kind: "blob", x: -0.56, y: -0.76, sx: 0.07, sy: 0.05, rot: 12, w: 1 }],
   },
   {
     id: "bcell",
-    label: { en: "B cells", zh: "B 细胞" },
+    label: "B cells",
     count: 280,
     tint: BONE,
     parts: [{ kind: "blob", x: 0.76, y: -0.5, sx: 0.075, sy: 0.06, rot: -30, w: 1 }],
   },
   {
     id: "mono",
-    label: { en: "Monocytes", zh: "单核细胞" },
+    label: "Monocytes",
     count: 360,
     tint: BONE,
     parts: [{ kind: "blob", x: -0.16, y: 0.5, sx: 0.085, sy: 0.07, rot: 10, w: 1 }],
   },
   {
     id: "macro",
-    label: { en: "Macrophages", zh: "巨噬细胞" },
+    label: "Macrophages",
     count: 300,
     tint: BONE,
     parts: [
@@ -151,7 +149,7 @@ export const pcaLayout: Record<string, { x: number; y: number; sx: number; sy: n
 /** Textbook marker genes. Expression is simulated per state, with scRNA-style dropout. */
 export interface MarkerGene {
   id: string;
-  note: Localized;
+  note: string;
   /** Mean scaled expression where detected, by state id (0 to 1). */
   mean: Record<string, number>;
   /** Share of cells with any detected expression, by state id. */
@@ -163,31 +161,31 @@ export interface MarkerGene {
 export const markerGenes: MarkerGene[] = [
   {
     id: "SDC1",
-    note: { en: "SDC1 encodes CD138, the classic plasma cell marker.", zh: "SDC1 编码 CD138，经典的浆细胞标志物。" },
+    note: "SDC1 encodes CD138, the classic plasma cell marker.",
     mean: { plasma: 0.82 },
     detect: { plasma: 0.95 },
   },
   {
     id: "GZMB",
-    note: { en: "GZMB is granzyme B, carried by cytotoxic T and NK cells.", zh: "GZMB 即颗粒酶 B，见于细胞毒性 T 细胞与 NK 细胞。" },
+    note: "GZMB is granzyme B, carried by cytotoxic T and NK cells.",
     mean: { cd8act: 0.75, nk: 0.88, cd8ex: 0.45, cd4: 0.1 },
     detect: { cd8act: 0.88, nk: 0.95, cd8ex: 0.6, cd4: 0.06 },
   },
   {
     id: "PDCD1",
-    note: { en: "PDCD1 encodes PD-1, high on exhausted T cells.", zh: "PDCD1 编码 PD-1，在耗竭 T 细胞上高表达。" },
+    note: "PDCD1 encodes PD-1, high on exhausted T cells.",
     mean: { cd8ex: 0.78, cd8act: 0.32, cd4: 0.18 },
     detect: { cd8ex: 0.85, cd8act: 0.4, cd4: 0.2 },
   },
   {
     id: "CD14",
-    note: { en: "CD14 marks classical monocytes.", zh: "CD14 标记经典单核细胞。" },
+    note: "CD14 marks classical monocytes.",
     mean: { mono: 0.85, macro: 0.45 },
     detect: { mono: 0.95, macro: 0.65 },
   },
   {
     id: "HBB",
-    note: { en: "HBB encodes β-globin; the faint signal everywhere is ambient RNA.", zh: "HBB 编码 β 珠蛋白；其他细胞里的微弱信号来自游离 RNA。" },
+    note: "HBB encodes β-globin; the faint signal everywhere is ambient RNA.",
     mean: { ery: 0.95 },
     detect: { ery: 0.99 },
     ambient: 0.12,
@@ -195,16 +193,12 @@ export const markerGenes: MarkerGene[] = [
 ];
 
 export const plateCopy = {
-  views: { en: "Embedding", zh: "嵌入方式" } as Localized,
-  color: { en: "Color", zh: "着色" } as Localized,
-  states: { en: "States", zh: "状态" } as Localized,
-  lassoed: (n: number, parts: string, gene: string): Localized => ({
-    en: `${n.toLocaleString("en-US")} cells lassoed: ${parts}.${gene}`,
-    zh: `圈选 ${n.toLocaleString("en-US")} 个细胞：${parts}。${gene}`,
-  }),
+  views: "Embedding",
+  color: "Color",
+  states: "States",
+  lassoed: (n: number, parts: string, gene: string): string =>
+    `${n.toLocaleString("en-US")} cells lassoed: ${parts}.${gene}`,
   // No-break spaces keep each number with its word when the line wraps.
-  geneInside: (id: string, inside: string, outside: string): Localized => ({
-    en: ` ${id} mean ${inside} inside, ${outside} outside.`,
-    zh: `${id} 平均表达：圈内 ${inside}，圈外 ${outside}。`,
-  }),
+  geneInside: (id: string, inside: string, outside: string): string =>
+    ` ${id} mean ${inside}\u00a0inside, ${outside}\u00a0outside.`,
 };

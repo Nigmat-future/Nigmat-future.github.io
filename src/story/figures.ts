@@ -1,4 +1,3 @@
-import type { Lang } from "../i18n/LanguageContext";
 import type { WorkCase } from "../data/works";
 import type { Publication } from "../data/publications";
 import type { FormationSpec } from "./paint";
@@ -10,19 +9,19 @@ export interface Figure {
 
 /** Counts come from the metric on the page, so the figure can never disagree with the readout. */
 function count(item: WorkCase, pattern: RegExp) {
-  const m = item.metrics.find((x) => pattern.test(x.label.en));
+  const m = item.metrics.find((x) => pattern.test(x.label));
   const n = m ? parseInt(m.value, 10) : NaN;
   return Number.isFinite(n) && n > 0 && n <= 40 ? n : null;
 }
 
-export function chapterFigure(item: WorkCase, lang: Lang): Figure | null {
+export function chapterFigure(item: WorkCase): Figure | null {
   switch (item.id) {
     case "bioagent": {
       const n = count(item, /repositor/i);
       if (!n) return null;
       return {
         spec: { kind: "ring", count: n },
-        caption: lang === "zh" ? `集成 ${n} 个公共生物医学库` : `${n} public repositories integrated`,
+        caption: `${n} public repositories integrated`,
       };
     }
     case "hubgpt": {
@@ -30,7 +29,7 @@ export function chapterFigure(item: WorkCase, lang: Lang): Figure | null {
       if (!n) return null;
       return {
         spec: { kind: "grid", count: n },
-        caption: lang === "zh" ? `评估 ${n} 种 TCGA 癌症类型` : `${n} TCGA cancer types evaluated`,
+        caption: `${n} TCGA cancer types evaluated`,
       };
     }
     case "circuit-icb": {
@@ -38,7 +37,7 @@ export function chapterFigure(item: WorkCase, lang: Lang): Figure | null {
       if (!n) return null;
       return {
         spec: { kind: "hex", count: n },
-        caption: lang === "zh" ? `${n} 个稳定 NMF 状态（k = ${n}）` : `k = ${n} stable NMF states`,
+        caption: `k = ${n} stable NMF states`,
       };
     }
     case "tumor-immunology":
@@ -63,6 +62,6 @@ export function pubsFigure(list: Publication[]): FormationSpec {
   };
 }
 
-export function journeyFigure(lang: Lang): FormationSpec {
-  return lang === "zh" ? { kind: "arc", from: "北京", to: "伦敦" } : { kind: "arc", from: "Beijing", to: "London" };
+export function journeyFigure(): FormationSpec {
+  return { kind: "arc", from: "Beijing", to: "London" };
 }

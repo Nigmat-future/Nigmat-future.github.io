@@ -1,6 +1,4 @@
 import React, { useMemo, useState } from "react";
-import { useLanguage } from "../../i18n/LanguageContext";
-import type { Localized } from "../../data/profile";
 import { useWidth } from "../../lib/useWidth";
 import { poolCopy as C } from "./copy";
 import * as S from "./sim";
@@ -15,7 +13,7 @@ const aucText = (v: number | null, na: string) => (v === null ? na : v.toFixed(2
 type Key = keyof S.Params;
 interface Ctl {
   key: Key;
-  label: Localized;
+  label: string;
   min: number;
   max: number;
   step: number;
@@ -48,7 +46,6 @@ const COLS = [0.13, 0.37, 0.63, 0.87];
 const YMAX = 4;
 
 const PoolingLies: React.FC = () => {
-  const { t } = useLanguage();
   const [seed, setSeed] = useState(FIRST_SEED);
   const [p, setP] = useState<S.Params>(S.DEFAULTS);
   const draws = useMemo(() => S.makeDraws(seed), [seed]);
@@ -64,13 +61,13 @@ const PoolingLies: React.FC = () => {
   }, [pts]);
   const [figRef, W] = useWidth<HTMLDivElement>(640);
   const g = geometry(W);
-  const na = t(C.undefinedAuc);
+  const na = C.undefinedAuc;
 
   const ctls: Ctl[] = [
     { key: "rateA", label: C.rateA, min: 0.05, max: 0.95, step: 0.05, show: (v) => `${Math.round(v * 100)}%` },
     { key: "rateB", label: C.rateB, min: 0.05, max: 0.95, step: 0.05, show: (v) => `${Math.round(v * 100)}%` },
-    { key: "shift", label: C.shift, min: -2.5, max: 2.5, step: 0.1, show: (v) => `${signed(v)} ${t(C.sdUnit)}` },
-    { key: "signal", label: C.signal, min: 0, max: 2, step: 0.1, show: (v) => `${v.toFixed(1)} ${t(C.sdUnit)}` },
+    { key: "shift", label: C.shift, min: -2.5, max: 2.5, step: 0.1, show: (v) => `${signed(v)} ${C.sdUnit}` },
+    { key: "signal", label: C.signal, min: 0, max: 2, step: 0.1, show: (v) => `${v.toFixed(1)} ${C.sdUnit}` },
   ];
 
   /* strip plot */
@@ -104,15 +101,15 @@ const PoolingLies: React.FC = () => {
     <div className="lab-plate" data-plate="pool">
       <div className="lab-plate__col lab-plate__col--text">
         <div className="lab-plate__intro">
-          <p className="lab-plate__kicker">{t(C.kicker)}</p>
+          <p className="lab-plate__kicker">{C.kicker}</p>
           <h3 id="plate-pool-title" className="lab-plate__title">
-            {t(C.title)}
+            {C.title}
           </h3>
-          <p className="lab-plate__lede">{t(C.lede)}</p>
+          <p className="lab-plate__lede">{C.lede}</p>
         </div>
 
         <div className="lab-plate__controls">
-          <p className="lab-plate__label">{t(C.controlsLabel)}</p>
+          <p className="lab-plate__label">{C.controlsLabel}</p>
           <div className="pool-ctls">
             {ctls.map((c) => {
               const v = p[c.key];
@@ -120,7 +117,7 @@ const PoolingLies: React.FC = () => {
               return (
                 <div key={c.key} className="pool-ctl">
                   <div className="pool-ctl__top">
-                    <label htmlFor={id}>{t(c.label)}</label>
+                    <label htmlFor={id}>{c.label}</label>
                     <output htmlFor={id} className="pool-ctl__value num">
                       {c.show(v)}
                     </output>
@@ -146,20 +143,20 @@ const PoolingLies: React.FC = () => {
           </div>
           <div className="verdict__after">
             <button type="button" className="chip chip--solid" onClick={() => setSeed(freshSeed())}>
-              {t(C.resample)}
+              {C.resample}
             </button>
             <button type="button" className="chip" onClick={() => setP(S.DEFAULTS)}>
-              {t(C.reset)}
+              {C.reset}
             </button>
           </div>
         </div>
 
         <div className="lab-plate__decide">
           <details className="howto">
-            <summary>{t(C.howTitle)}</summary>
-            <p>{t(C.howBody)}</p>
+            <summary>{C.howTitle}</summary>
+            <p>{C.howBody}</p>
           </details>
-          <p className="lab-plate__note">{t(C.note)}</p>
+          <p className="lab-plate__note">{C.note}</p>
         </div>
       </div>
 
@@ -171,7 +168,7 @@ const PoolingLies: React.FC = () => {
             width={g.W}
             height={g.H}
             role="img"
-            aria-label={t(C.figLabel(aucText(r.pooled, na), aucText(r.withinA, na), aucText(r.withinB, na)))}
+            aria-label={C.figLabel(aucText(r.pooled, na), aucText(r.withinA, na), aucText(r.withinB, na))}
           >
             {/* Strip plot */}
             <g>
@@ -188,7 +185,7 @@ const PoolingLies: React.FC = () => {
                 textAnchor="middle"
                 transform={`translate(${g.strip.x - 30} ${g.strip.y + g.strip.h / 2}) rotate(-90)`}
               >
-                {t(C.scoreAxis)}
+                {C.scoreAxis}
               </text>
               {[0, 1].map((c) => (
                 <text
@@ -198,7 +195,7 @@ const PoolingLies: React.FC = () => {
                   className="pool-fig__head"
                   textAnchor="middle"
                 >
-                  {t(c === 0 ? C.stripA : C.stripB)}
+                  {c === 0 ? C.stripA : C.stripB}
                 </text>
               ))}
               {COLS.map((cx, col) => (
@@ -209,7 +206,7 @@ const PoolingLies: React.FC = () => {
                   className="pool-fig__tick"
                   textAnchor="middle"
                 >
-                  {t(col % 2 ? C.resp : C.noResp)}
+                  {col % 2 ? C.resp : C.noResp}
                 </text>
               ))}
               {Array.from({ length: pts.score.length }, (_, i) => (
@@ -249,14 +246,14 @@ const PoolingLies: React.FC = () => {
                 </g>
               ))}
               <text x={g.roc.x + g.roc.s / 2} y={g.roc.y + g.roc.s + 36} className="pool-fig__axis" textAnchor="middle">
-                {t(C.fpr)}
+                {C.fpr}
               </text>
               <text
                 className="pool-fig__axis"
                 textAnchor="middle"
                 transform={`translate(${g.roc.x - 32} ${g.roc.y + g.roc.s / 2}) rotate(-90)`}
               >
-                {t(C.tpr)}
+                {C.tpr}
               </text>
               <path d={path(curves.a)} className="pool-fig__curve pool-fig__curve--a" />
               <path d={path(curves.b)} className="pool-fig__curve pool-fig__curve--b" />
@@ -270,38 +267,38 @@ const PoolingLies: React.FC = () => {
             <div className="pool-readout__item pool-readout__item--pooled">
               <dt>
                 <span className="pool-key pool-key--pooled" aria-hidden="true" />
-                {t(C.pooled)}
+                {C.pooled}
               </dt>
               <dd className="num">{aucText(r.pooled, na)}</dd>
             </div>
             <div className="pool-readout__item">
               <dt>
                 <span className="pool-key pool-key--a" aria-hidden="true" />
-                {t(C.withinA)}
+                {C.withinA}
               </dt>
               <dd className="num">{aucText(r.withinA, na)}</dd>
             </div>
             <div className="pool-readout__item">
               <dt>
                 <span className="pool-key pool-key--b" aria-hidden="true" />
-                {t(C.withinB)}
+                {C.withinB}
               </dt>
               <dd className="num">{aucText(r.withinB, na)}</dd>
             </div>
             <div className="pool-readout__item">
-              <dt>{t(C.stratified)}</dt>
+              <dt>{C.stratified}</dt>
               <dd className="num">{aucText(r.stratified, na)}</dd>
             </div>
           </dl>
           <p className="pool-gap" aria-live="polite">
-            {gapText ? t(gapText) : ""}
+            {gapText ?? ""}
           </p>
           <ul className="gate-legend pool-legend">
             <li className="gate-legend__key" style={{ "--c": "rgb(228,100,72)" } as React.CSSProperties}>
-              {t(C.keyResp)}
+              {C.keyResp}
             </li>
             <li className="gate-legend__key" style={{ "--c": "rgb(236,228,214)" } as React.CSSProperties}>
-              {t(C.keyNon)}
+              {C.keyNon}
             </li>
           </ul>
         </div>

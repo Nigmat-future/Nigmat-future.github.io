@@ -93,18 +93,6 @@ img, svg, canvas { display: block; }
 }
 .skip:focus { top: 16px; }
 
-/* Chinese: a real CJK serif for display, looser tracking, taller lines. */
-html[lang="zh-CN"] h1,
-html[lang="zh-CN"] h2,
-html[lang="zh-CN"] h3,
-html[lang="zh-CN"] h4 {
-  font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.24;
-}
-html[lang="zh-CN"] body { line-height: 1.75; }
-
 /* Scroll reveal: only armed when JS runs, so content never hides without it. */
 html.js .reveal {
   opacity: 0;

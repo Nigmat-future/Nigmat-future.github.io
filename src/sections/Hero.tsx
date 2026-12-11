@@ -3,7 +3,6 @@ import { profile } from "../data/profile";
 import { cellStates, FOCUS_STATE, markerGenes, plateCopy } from "../data/atlas";
 import { CellField, type Embedding } from "../components/CellField";
 import { ArrowRight, ArrowUpRight } from "../components/Icons";
-import { useLanguage } from "../i18n/LanguageContext";
 
 const VIEWS: { id: Embedding; label: string }[] = [
   { id: "umap", label: "UMAP" },
@@ -11,7 +10,6 @@ const VIEWS: { id: Embedding; label: string }[] = [
 ];
 
 export const Hero: React.FC = () => {
-  const { lang, t } = useLanguage();
   const [pinned, setPinned] = useState<string | null>(null);
   const [legendHover, setLegendHover] = useState<string | null>(null);
   const [fieldHover, setFieldHover] = useState<string | null>(null);
@@ -28,7 +26,6 @@ export const Hero: React.FC = () => {
     <section id="top" className="hero" aria-labelledby="hero-name">
       <div className="hero__plate">
         <CellField
-          lang={lang}
           focusId={legendFocus}
           onHoverChange={setFieldHover}
           readoutRef={readoutRef}
@@ -41,31 +38,33 @@ export const Hero: React.FC = () => {
       <div className="container hero__inner">
         <div className="hero__copy">
           <p className="hero__affil hero-in" style={{ "--i": 0 } as React.CSSProperties}>
-            {t(profile.hero.affiliation)}
+            {profile.hero.affiliation}
           </p>
           <h1 id="hero-name" className="hero__name hero-in" style={{ "--i": 1 } as React.CSSProperties}>
-            {/* Keep the interpunct with the given name so a wrap never starts a line with it. */}
-            {t(profile.name)
-              .split("·")
-              .map((part, i, all) => (
-                <span key={part} className="hero__name-part">
-                  {i < all.length - 1 ? `${part}·` : part}
-                </span>
-              ))}
+            {profile.name}
           </h1>
           <p className="hero__headline hero-in" style={{ "--i": 2 } as React.CSSProperties}>
-            {t(profile.hero.headline)}
+            {profile.hero.headline}
           </p>
           <p className="hero__lead hero-in" style={{ "--i": 3 } as React.CSSProperties}>
-            {t(profile.hero.lead)}
+            {profile.hero.lead}
           </p>
           <div className="hero__actions hero-in" style={{ "--i": 4 } as React.CSSProperties}>
             <a className="button button--solid" href="#work">
-              {t(profile.hero.primaryAction)}
+              {profile.hero.primaryAction}
               <ArrowRight />
             </a>
             <a className="button button--ghost" href="#publications">
-              {t(profile.hero.secondaryAction)}
+              {profile.hero.secondaryAction}
+            </a>
+            <a
+              className="text-link hero__gh"
+              href={`${import.meta.env.BASE_URL}${profile.cvFile}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {profile.hero.cvAction}
+              <ArrowUpRight />
             </a>
             <a
               className="text-link hero__gh"
@@ -81,11 +80,11 @@ export const Hero: React.FC = () => {
 
         <figure className="plate hero-in" style={{ "--i": 6 } as React.CSSProperties}>
           <figcaption className="plate__caption">
-            <span className="plate__title">{t(profile.hero.plateTitle)}</span>
-            {t(profile.hero.plateCaption)}
+            <span className="plate__title">{profile.hero.plateTitle}</span>
+            {profile.hero.plateCaption}
           </figcaption>
           {/* Sits on the title line; in the DOM after the caption so the caption is read first. */}
-          <div className="plate__views" role="group" aria-label={t(plateCopy.views)}>
+          <div className="plate__views" role="group" aria-label={plateCopy.views}>
             {VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -102,7 +101,7 @@ export const Hero: React.FC = () => {
               they stay within a short scroll of the cells they change. */}
           <div className="plate__color" role="group" aria-labelledby="plate-color-label">
             <span id="plate-color-label" className="plate__color-label">
-              {t(plateCopy.color)}
+              {plateCopy.color}
             </span>
             <button
               type="button"
@@ -110,7 +109,7 @@ export const Hero: React.FC = () => {
               aria-pressed={colorBy === "states"}
               onClick={() => setColorBy("states")}
             >
-              {t(plateCopy.states)}
+              {plateCopy.states}
             </button>
             {markerGenes.map((g) => (
               <button
@@ -124,7 +123,7 @@ export const Hero: React.FC = () => {
               </button>
             ))}
           </div>
-          <ul className="legend" aria-label={lang === "zh" ? "细胞状态图例" : "Cell state legend"}>
+          <ul className="legend" aria-label="Cell state legend">
             {cellStates.map((state) => (
               <li key={state.id}>
                 <button
@@ -140,7 +139,7 @@ export const Hero: React.FC = () => {
                   onClick={() => setPinned((p) => (p === state.id ? null : state.id))}
                 >
                   <span className="legend__dot" aria-hidden="true" />
-                  {state.label[lang]}
+                  {state.label}
                 </button>
               </li>
             ))}
@@ -150,12 +149,12 @@ export const Hero: React.FC = () => {
             <span ref={lassoRef} className="plate__lasso" data-on="false" aria-live="polite" />
             {gene ? (
               <span key={gene.id} className="plate__gene">
-                {t(gene.note)}
+                {gene.note}
               </span>
             ) : (
               <>
-                <span className="plate__hint plate__hint--fine">{t(profile.hero.plateHint)}</span>
-                <span className="plate__hint plate__hint--coarse">{t(profile.hero.plateHintTouch)}</span>
+                <span className="plate__hint plate__hint--fine">{profile.hero.plateHint}</span>
+                <span className="plate__hint plate__hint--coarse">{profile.hero.plateHintTouch}</span>
               </>
             )}
           </p>

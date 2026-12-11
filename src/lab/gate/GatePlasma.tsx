@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLanguage } from "../../i18n/LanguageContext";
 import { gateCopy as G } from "./copy";
 import * as S from "./sim";
 import {
@@ -35,7 +34,6 @@ const LEGEND: ["abn" | "normal" | "nk" | "bLin" | "other", number][] = [
 ];
 
 const GatePlasma: React.FC = () => {
-  const { lang, t } = useLanguage();
   const [seed, setSeed] = useState(freshSeed);
   const sample = useMemo(() => S.makeSample(seed), [seed]);
   const [gate1, setGate1] = useState<Gate>(EMPTY);
@@ -99,11 +97,11 @@ const GatePlasma: React.FC = () => {
     n2,
     n: sample.n,
     labels: {
-      head1: t(G.plot1Head),
-      head2: t(G.plot2Head),
-      empty: t(G.plot2Empty),
-      g1: t(G.gate1Name),
-      g2: t(G.gate2Name),
+      head1: G.plot1Head,
+      head2: G.plot2Head,
+      empty: G.plot2Empty,
+      g1: G.gate1Name,
+      g2: G.gate2Name,
     },
   };
 
@@ -238,7 +236,7 @@ const GatePlasma: React.FC = () => {
 
   useEffect(() => {
     draw();
-  }, [gate1, gate2, active, lang, draw]);
+  }, [gate1, gate2, active, draw]);
 
   // Buttons that unmount hand focus to the next control.
   useEffect(() => {
@@ -419,16 +417,16 @@ const GatePlasma: React.FC = () => {
     <div className="lab-plate" data-plate="gate">
       <div className="lab-plate__col lab-plate__col--text">
         <div className="lab-plate__intro">
-          <p className="lab-plate__kicker">{t(G.kicker)}</p>
+          <p className="lab-plate__kicker">{G.kicker}</p>
           <h3 id="plate-gate-title" className="lab-plate__title">
-            {t(G.title)}
+            {G.title}
           </h3>
-          <p className="lab-plate__lede">{t(G.lede)}</p>
+          <p className="lab-plate__lede">{G.lede}</p>
         </div>
 
         <div className="lab-plate__controls">
           <p className="lab-plate__label" id="gate-steps-label">
-            {t(G.stepsLabel)}
+            {G.stepsLabel}
           </p>
           <ol className="gate-steps" aria-labelledby="gate-steps-label">
             {steps.map((s) => (
@@ -442,37 +440,37 @@ const GatePlasma: React.FC = () => {
                   onClick={() => activate(s.k)}
                 >
                   <span className="gate-step__n num">{`0${s.k + 1}`}</span>
-                  <span className="gate-step__title">{t(s.title)}</span>
+                  <span className="gate-step__title">{s.title}</span>
                   <span className="gate-step__state num">
-                    {s.gate.closed && s.share !== null ? t(G.stateClosed(s.share)) : t(G.stateOpen(s.gate.pts.length))}
+                    {s.gate.closed && s.share !== null ? G.stateClosed(s.share) : G.stateOpen(s.gate.pts.length)}
                   </span>
                 </button>
-                {active === s.k && <p className="gate-step__body">{t(s.body)}</p>}
+                {active === s.k && <p className="gate-step__body">{s.body}</p>}
               </li>
             ))}
           </ol>
-          <div className="gate-tools" role="group" aria-label={t(G.toolsLabel)}>
+          <div className="gate-tools" role="group" aria-label={G.toolsLabel}>
             <button type="button" className="chip chip--sm" onClick={undo} aria-disabled={!canUndo}>
-              {t(G.undo)}
+              {G.undo}
             </button>
             <button type="button" className="chip chip--sm" onClick={() => closeGate(active)} aria-disabled={!canClose}>
-              {t(G.close)}
+              {G.close}
             </button>
             <button type="button" className="chip chip--sm" onClick={clear} aria-disabled={!canClear}>
-              {t(G.clear)}
+              {G.clear}
             </button>
             <button type="button" className="chip chip--sm" onClick={applyExpert} aria-disabled={!canExpert}>
-              {t(G.expert)}
+              {G.expert}
             </button>
           </div>
         </div>
 
         <div className="lab-plate__decide">
           <details className="howto">
-            <summary>{t(G.howTitle)}</summary>
-            <p>{t(G.howBody)}</p>
+            <summary>{G.howTitle}</summary>
+            <p>{G.howBody}</p>
           </details>
-          <p className="lab-plate__note">{t(G.note)}</p>
+          <p className="lab-plate__note">{G.note}</p>
         </div>
       </div>
 
@@ -482,7 +480,7 @@ const GatePlasma: React.FC = () => {
             ref={canvasRef}
             className="bench__canvas gate-canvas"
             role="img"
-            aria-label={t(G.canvasLabel)}
+            aria-label={G.canvasLabel}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={() => endDrag(true)}
@@ -492,9 +490,9 @@ const GatePlasma: React.FC = () => {
         </div>
         <div className="bench__results">
           <p className="gate-status num" aria-live="polite">
-            {t(status)}
+            {status}
           </p>
-          <ul className="gate-legend" aria-label={t(G.legendLabel)}>
+          <ul className="gate-legend" aria-label={G.legendLabel}>
             {truth ? (
               <>
                 {LEGEND.map(([key, gi]) => (
@@ -503,16 +501,16 @@ const GatePlasma: React.FC = () => {
                     className="gate-legend__key"
                     style={{ "--c": `rgb(${GROUP_RGB[gi].join(",")})` } as React.CSSProperties}
                   >
-                    {t(G.legend[key])}
+                    {G.legend[key]}
                   </li>
                 ))}
-                <li className="gate-legend__key gate-legend__key--expert">{t(G.legend.expert)}</li>
+                <li className="gate-legend__key gate-legend__key--expert">{G.legend.expert}</li>
               </>
             ) : (
               <>
-                <li className="gate-legend__key gate-legend__key--density">{t(G.legend.density)}</li>
+                <li className="gate-legend__key gate-legend__key--density">{G.legend.density}</li>
                 <li className="gate-legend__key" style={{ "--c": "rgb(228,100,72)" } as React.CSSProperties}>
-                  {t(G.legend.inside)}
+                  {G.legend.inside}
                 </li>
               </>
             )}
@@ -520,41 +518,41 @@ const GatePlasma: React.FC = () => {
           <div className="gate-score" aria-live="polite">
             {scored ? (
               <>
-                <p className="lab-plate__label">{t(G.scoreLabel)}</p>
+                <p className="lab-plate__label">{G.scoreLabel}</p>
                 <dl className="gate-score__rows">
                   <div className="gate-score__row">
-                    <dt>{t(G.yours)}</dt>
+                    <dt>{G.yours}</dt>
                     <dd className="num">
-                      {userScore ? t(G.scoreLine(userScore.count, userScore.purity, userScore.recovery)) : t(G.scoreNone)}
+                      {userScore ? G.scoreLine(userScore.count, userScore.purity, userScore.recovery) : G.scoreNone}
                     </dd>
                   </div>
                   <div className="gate-score__row">
-                    <dt>{t(G.experts)}</dt>
-                    <dd className="num">{t(G.scoreLine(expertScore.count, expertScore.purity, expertScore.recovery))}</dd>
+                    <dt>{G.experts}</dt>
+                    <dd className="num">{G.scoreLine(expertScore.count, expertScore.purity, expertScore.recovery)}</dd>
                   </div>
                 </dl>
                 {userScore && (
                   <ul className="gate-score__hints">
                     {hints.map((h) => (
-                      <li key={h}>{t(G.hint[h])}</li>
+                      <li key={h}>{G.hint[h]}</li>
                     ))}
                   </ul>
                 )}
                 <div className="verdict__after">
                   <button type="button" ref={truthRef} className="chip" aria-pressed={truth} onClick={() => setTruth((v) => !v)}>
-                    {t(G.truth)}
+                    {G.truth}
                   </button>
                   <button type="button" className="chip chip--solid" onClick={newSample}>
-                    {t(G.newSample)}
+                    {G.newSample}
                   </button>
                 </div>
               </>
             ) : (
               <div className="verdict__after">
                 <button type="button" className="chip chip--solid" onClick={score} aria-disabled={!userScore}>
-                  {t(G.scoreBtn)}
+                  {G.scoreBtn}
                 </button>
-                {!userScore && <span className="verdict__score">{t(G.scoreNone)}</span>}
+                {!userScore && <span className="verdict__score">{G.scoreNone}</span>}
               </div>
             )}
           </div>

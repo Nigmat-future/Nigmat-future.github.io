@@ -122,7 +122,7 @@ function drawDish(ctx: CanvasRenderingContext2D, d: Dish, cx: number, cy: number
 }
 
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, strong = false) {
-  ctx.font = `${strong ? 500 : 400} 12px Geist, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif`;
+  ctx.font = `${strong ? 500 : 400} 12px Geist, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   ctx.fillStyle = strong ? `rgba(${INK},0.92)` : `rgba(${INK},0.6)`;

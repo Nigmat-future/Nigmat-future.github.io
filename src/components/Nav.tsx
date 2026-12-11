@@ -1,23 +1,21 @@
 import React, { useEffect, useState } from "react";
 import { profile } from "../data/profile";
 import { labMeta } from "../data/lab";
-import { useLanguage } from "../i18n/LanguageContext";
 
-const SECTION_IDS = ["work", "lab", "publications", "software", "background", "contact"] as const;
+const SECTION_IDS = ["work", "publications", "lab", "software", "background", "contact"] as const;
 
 export const Nav: React.FC = () => {
-  const { lang, setLang, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
 
   const navItems = [
-    { id: "work", label: t(profile.nav.work) },
-    { id: "lab", label: t(labMeta.nav) },
-    { id: "publications", label: t(profile.nav.publications) },
-    { id: "software", label: t(profile.nav.software) },
-    { id: "background", label: t(profile.nav.background) },
-    { id: "contact", label: t(profile.nav.contact) },
+    { id: "work", label: profile.nav.work },
+    { id: "publications", label: profile.nav.publications },
+    { id: "lab", label: labMeta.nav },
+    { id: "software", label: profile.nav.software },
+    { id: "background", label: profile.nav.background },
+    { id: "contact", label: profile.nav.contact },
   ];
 
   useEffect(() => {
@@ -68,13 +66,13 @@ export const Nav: React.FC = () => {
   return (
     <>
       <a className="skip" href="#main">
-        {lang === "zh" ? "跳至正文" : "Skip to content"}
+        Skip to content
       </a>
       <header className="nav" data-scrolled={scrolled || menuOpen ? "true" : "false"}>
         <div className="container nav__inner">
-          <a className="nav__brand" href="#top" aria-label={`${t(profile.name)}, ${lang === "zh" ? "回到顶部" : "home"}`}>
+          <a className="nav__brand" href="#top" aria-label={`${profile.name}, home`}>
             <span className="seal" aria-hidden="true">{profile.shortMark}</span>
-            <span className="nav__name">{t(profile.name)}</span>
+            <span className="nav__name">{profile.name}</span>
           </a>
 
           <nav className="nav__links" aria-label="Primary">
@@ -90,46 +88,23 @@ export const Nav: React.FC = () => {
             ))}
           </nav>
 
-          <div className="nav__tools">
-            <div className="lang" role="group" aria-label="Language">
-              <button
-                type="button"
-                className="lang__btn"
-                aria-pressed={lang === "en"}
-                onClick={() => setLang("en")}
-              >
-                EN
-              </button>
-              <span className="lang__sep" aria-hidden="true" />
-              <button
-                type="button"
-                className="lang__btn"
-                aria-pressed={lang === "zh"}
-                onClick={() => setLang("zh")}
-              >
-                中文
-              </button>
-            </div>
-            <button
-              type="button"
-              className="nav__menu"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              onClick={() => setMenuOpen((v) => !v)}
-            >
-              <span className="nav__menu-icon" aria-hidden="true" />
-              <span className="visually-hidden">
-                {lang === "zh" ? (menuOpen ? "关闭菜单" : "打开菜单") : menuOpen ? "Close menu" : "Open menu"}
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            className="nav__menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span className="nav__menu-icon" aria-hidden="true" />
+            <span className="visually-hidden">{menuOpen ? "Close menu" : "Open menu"}</span>
+          </button>
         </div>
 
         <nav
           id="mobile-menu"
           className="sheet"
           data-open={menuOpen ? "true" : "false"}
-          aria-label={lang === "zh" ? "移动端导航" : "Mobile navigation"}
+          aria-label="Mobile navigation"
         >
           <ol className="sheet__list">
             {navItems.map((item, i) => (
@@ -141,7 +116,7 @@ export const Nav: React.FC = () => {
               </li>
             ))}
           </ol>
-          <p className="sheet__foot">{t(profile.placeDate)}</p>
+          <p className="sheet__foot">{profile.placeDate}</p>
         </nav>
       </header>
     </>
