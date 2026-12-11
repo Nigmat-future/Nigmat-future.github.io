@@ -1,54 +1,19 @@
-# Nigmat Rahim — Personal Site
+# Nigmat Rahim
 
-A single-page React + Vite + TypeScript personal site for **Nigmat Rahim** —
-Biomedical AI builder & translational bioinformatician (Peking University).
+Bilingual research portfolio built with React, TypeScript and Vite. The default language is English. The interface stores language and colour preferences locally.
 
-Built around an established **fluorescence-microscopy × Lyceum-of-inquiry**
-visual identity (ink field with GFP / cyan / violet / magenta emission lines;
-Fraunces display serif + Inter Tight body + JetBrains Mono metrics).
+## Local preview
 
-## Features
+Run `npm ci` once, then `npm run dev -- --host 127.0.0.1 --port 5187` to start the local site. Run `npm run local` to create `Nigmat-Rahim.html`. That file embeds the CV, scripts, styles, fonts and licences, so it can be opened without a server. External papers, repositories and live GitHub statistics require internet access.
 
-- **EN / 中文** one-toggle bilingual UI (English-first, academic positioning).
-- **Live GitHub data** — repos fetched at runtime from the GitHub REST API,
-  with a cached snapshot fallback when offline or rate-limited.
-- Sections: Hero (microscopy FOV) · About (3 pillars) · Research (5 projects
-  with quantified metrics) · Publications (grouped by status) · Open Source
-  (flagship + featured grid + filterable repo list) · Experience/Timeline ·
-  Skills · Awards · Contact + footer.
-- Reveal-on-scroll (IntersectionObserver), respects `prefers-reduced-motion`.
-- Fully responsive, keyboard-accessible.
+Run `npm test` to verify the example AUROCs, four project pages, six states and five citation records. Run `npm run build` to type-check the site and build the web version in `dist/`. The existing GitHub Pages workflow publishes on pushes to main. Local builds do not publish anything.
 
-## Develop
+## Research and illustrations
 
-```bash
-npm install
-npm run dev      # opens http://localhost:5173
-npm run build    # type-check + production build to dist/
-npm run preview  # preview the production build
-```
+The cover is a procedural WebGL illustration with a Canvas fallback. The second scene uses the simulated marrow atlas. The third shows six separate melanoma scores from `src/data/works.ts`. The prediction uses the original analysis and its external validation. The optional pooling demonstration uses a separate synthetic sample from `src/lab/pool/sim.ts`. The four interactive plates are teaching simulations. The BioAgent sequence explains the architecture and links to source files. The HubGPT map uses a manually selected NT5E example.
 
-## Structure
+The CIRCUIT-ICB detail page uses [original aggregate scores](https://github.com/Nigmat-future/20260426-circuit-icb-pan-cancer-immune-checkpoint-blockade-resistance-cell-state-atlas/blob/master/results/tables/melanoma_only/validation/melanoma_univariable_ci.tsv) and the [December revision](https://github.com/Nigmat-future/20260426-circuit-icb-pan-cancer-immune-checkpoint-blockade-resistance-cell-state-atlas/tree/master/revision_2026-12). Subgroup scores retain the direction of the pooled analysis. The original pooled scores and the synthetic experiment describe different samples.
 
-```
-site/
-├─ index.html
-├─ src/
-│  ├─ main.tsx               # entry (LanguageProvider + App)
-│  ├─ App.tsx                # composes all sections
-│  ├─ i18n/LanguageContext.tsx
-│  ├─ data/                  # profile, research, publications, experience, repos
-│  ├─ lib/                   # github.ts (live fetch + fallback), useReveal.ts
-│  ├─ components/            # Nav, ScrollProgress, LanguageToggle
-│  ├─ sections/              # Hero, About, Research, Publications, OpenSource, Experience, Contact
-│  └─ styles/                # global.css (tokens), components.css (sections)
-└─ public/brand/             # reused SVG art (caduceus, golden-spiral, …)
-```
+The profile and dated research log live in `src/sections/Profile.tsx`. All hash routes share the 1200 × 630 site preview in `public/research-cover.png`.
 
-## Data sources
-
-- CV (PDF): contact info, education, publications, research projects, awards, skills.
-- GitHub `Nigmat-future`: 36 repos, 105★ — flagship `lyceumai` (98★).
-- ResearchGate `Nigmat-Rahim`: 3 listed publications.
-
-> Local preview only. Not published or deployed by default.
+Project summaries live in `src/data/works.ts`. Publication records and Crossref citation fields live in `src/data/publications.ts` and `src/sections/Publications.tsx`. The three notes are editorial drafts. Review the copy and manuscript statuses before publishing. Fonts are redistributed with their licence files in `public/fonts`.

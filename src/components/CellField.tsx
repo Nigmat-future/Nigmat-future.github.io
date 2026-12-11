@@ -1,3 +1,4 @@
+import { mulberry32, gauss } from "../lib/random";
 import React, { useEffect, useRef } from "react";
 import { cellStates, CINNABAR, FOCUS_STATE, markerGenes, pcaLayout, plateCopy } from "../data/atlas";
 
@@ -41,26 +42,7 @@ const MORPH_MS = 1150;
 const FADE_MS = 420;
 const GENE_LEVELS = 7;
 
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function gauss(rand: () => number) {
-  let u = 0;
-  let v = 0;
-  while (u === 0) u = rand();
-  while (v === 0) v = rand();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-}
-
-function buildPoints(): Pt[] {
+export function buildPoints(): Pt[] {
   const rand = mulberry32(20261210);
   const pts: Pt[] = [];
   cellStates.forEach((state, si) => {
@@ -252,6 +234,7 @@ export const CellField: React.FC<CellFieldProps> = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const cn = () => document.documentElement.lang.startsWith("zh");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fineMQ = window.matchMedia("(pointer: fine)");
     const pts = buildPoints();
@@ -292,7 +275,7 @@ export const CellField: React.FC<CellFieldProps> = ({
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let box = { cx: 0, cy: 0, kx: 1, ky: 1, left: 0 };
+    let box = { cx: 0, cy: 0, kx: 1, ky: 1 };
     let raf = 0;
     let running = false;
     let visible = true;
@@ -327,41 +310,9 @@ export const CellField: React.FC<CellFieldProps> = ({
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      if (w >= 960) {
-        // Figure fills the free region: right of the copy, above the caption.
-        const hero = canvas.closest(".hero");
-        const plate = hero?.querySelector<HTMLElement>(".plate");
-        const textEls = hero
-          ? Array.from(hero.querySelectorAll<HTMLElement>(".hero__name, .hero__headline, .hero__lead"))
-          : [];
-        let textRight = w * 0.45;
-        for (const el of textEls) {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const r = range.getBoundingClientRect();
-          if (r.width > 0) textRight = Math.max(textRight, r.right - rect.left);
-        }
-        const left = Math.min(textRight + 56, w * 0.6);
-        let right = w * 0.97;
-        let bottom = Math.max(360, h - Math.max(300, h * 0.35));
-        const inner = plate?.offsetParent as HTMLElement | null;
-        if (plate && inner) {
-          // Offsets ignore the entrance transform, so this is the caption's resting place.
-          const plateTop = inner.offsetTop + plate.offsetTop;
-          const plateRight = inner.offsetLeft + plate.offsetLeft + plate.offsetWidth;
-          right = Math.min(w - 24, plateRight + Math.min(140, (w - plateRight) * 0.5));
-          // Keep clear of the caption; the floor only bites on short windows.
-          bottom = Math.max(360, plateTop - 40);
-        }
-        const top = 92;
-        const halfW = (right - left) / 2;
-        const halfH = (bottom - top) / 2;
-        const ky = halfH * 0.94;
-        const kx = Math.min(halfW * 0.94, ky * 1.4);
-        box = { cx: left + halfW, cy: top + halfH, kx, ky, left };
-      } else {
+      {
         const k = Math.min((w * 0.94) / 2, (h * 0.86) / 2);
-        box = { cx: w / 2, cy: h * 0.5, kx: k * 0.95, ky: k * 0.86, left: 0 };
+        box = { cx: w / 2, cy: h * 0.5, kx: k * 0.95, ky: k * 0.86 };
       }
     };
 
@@ -424,7 +375,7 @@ export const CellField: React.FC<CellFieldProps> = ({
         .filter((x, k) => k === 0 || x.share >= 0.08)
         .slice(0, ex ? 1 : 2);
       const parts = top
-        .map((x) => `${cellStates[x.si].label} ${Math.round(x.share * 100)}%`)
+        .map((x) => `${cn()?cellStates[x.si].zh:cellStates[x.si].label} ${Math.round(x.share * 100)}%`)
         .join(", ");
       let gene = "";
       if (ex) {
@@ -434,9 +385,9 @@ export const CellField: React.FC<CellFieldProps> = ({
         for (let i = 0; i < n; i++) {
           if (sel[i]) { si += ex.value[i]; ni++; } else so += ex.value[i];
         }
-        gene = plateCopy.geneInside(color.cur, (si / Math.max(1, ni)).toFixed(2), (so / Math.max(1, n - ni)).toFixed(2));
+        gene = cn()? ` ${color.cur} 圈内均值 ${(si/total).toFixed(2)}，圈外 ${(so/Math.max(1,n-total)).toFixed(2)}` : plateCopy.geneInside(color.cur, (si / Math.max(1, ni)).toFixed(2), (so / Math.max(1, n - ni)).toFixed(2));
       }
-      el.textContent = plateCopy.lassoed(total, parts, gene);
+      el.textContent = cn()?`选中 ${total} 个细胞，${parts}。${gene}`:plateCopy.lassoed(total, parts, gene);
       el.dataset.on = "true";
     };
 
@@ -689,9 +640,9 @@ export const CellField: React.FC<CellFieldProps> = ({
         ctx.font = "500 10px Geist, system-ui, sans-serif";
         ctx.textBaseline = "top";
         ctx.textAlign = "left";
-        ctx.fillText("low", x1 - bw, y + 7);
+        ctx.fillText(cn()?"低":"low", x1 - bw, y + 7);
         ctx.textAlign = "right";
-        ctx.fillText("high", x1, y + 7);
+        ctx.fillText(cn()?"高":"high", x1, y + 7);
         ctx.textAlign = "left";
       };
       if (color.fade < 1) drawKey(color.prev, 1 - color.fade);
@@ -706,8 +657,8 @@ export const CellField: React.FC<CellFieldProps> = ({
       const label = labelRef.current;
       if (label && labelState !== null) {
         const st = cellStates[labelState];
-        const name = st.label;
-        const count = `${st.count.toLocaleString("en-US")} cells`;
+        const name = cn()?st.zh:st.label;
+        const count = `${st.count.toLocaleString("en-US")} ${cn()?"个细胞":"cells"}`;
         let textChanged = false;
         if (labelNameRef.current && labelNameRef.current.textContent !== name) {
           labelNameRef.current.textContent = name;
@@ -771,7 +722,6 @@ export const CellField: React.FC<CellFieldProps> = ({
         const y1 = y0 + lh + 16;
         let score = 0;
         if (x0 < 8 || y0 < 8 || x1 > w - 8 || y1 > h - 8) score += 10000;
-        if (w >= 960 && x0 < box.left) score += 2000;
         for (let i = 0; i < n; i++) {
           if (sx[i] > x0 && sx[i] < x1 && sy[i] > y0 && sy[i] < y1) score += pts[i].s === si ? 3 : 1;
         }
@@ -945,6 +895,8 @@ export const CellField: React.FC<CellFieldProps> = ({
       placement.state = -1;
       if (reduced || !running) frame(performance.now());
     };
+    const locale=new MutationObserver(()=>{writeSummary();redraw()});
+    locale.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
     document.fonts?.ready.then(onFontsLoaded);
     document.fonts?.addEventListener?.("loadingdone", onFontsLoaded);
 
@@ -955,6 +907,7 @@ export const CellField: React.FC<CellFieldProps> = ({
       stopLoop();
       ro.disconnect();
       io.disconnect();
+      locale.disconnect();
       window.clearTimeout(touchTimer);
       document.documentElement.classList.remove("is-lassoing");
       document.removeEventListener("visibilitychange", onVis);

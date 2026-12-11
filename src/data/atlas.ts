@@ -27,6 +27,7 @@ export type Arc = {
 export interface CellState {
   id: string;
   label: string;
+  zh:string;
   count: number;
   tint: [number, number, number];
   parts: (Blob | Arc)[];
@@ -44,7 +45,7 @@ export const FOCUS_STATE = "cd8act";
 
 export const cellStates: CellState[] = [
   {
-    id: "plasma",
+    id: "plasma", zh:"恶性浆细胞",
     label: "Malignant plasma cells",
     count: 1270,
     tint: IVORY,
@@ -55,7 +56,7 @@ export const cellStates: CellState[] = [
     ],
   },
   {
-    id: "ery",
+    id: "ery", zh:"红系祖细胞",
     label: "Erythroid progenitors",
     count: 600,
     tint: ROSE,
@@ -65,7 +66,7 @@ export const cellStates: CellState[] = [
     ],
   },
   {
-    id: "cd4",
+    id: "cd4", zh:"CD4⁺ T 细胞",
     label: "CD4⁺ T cells",
     count: 420,
     tint: ASH,
@@ -74,7 +75,7 @@ export const cellStates: CellState[] = [
     ],
   },
   {
-    id: "cd8act",
+    id: "cd8act", zh:"活化 CD8⁺ T 细胞",
     label: "CD8⁺ T cells, activated",
     count: 430,
     tint: CINNABAR,
@@ -84,7 +85,7 @@ export const cellStates: CellState[] = [
     ],
   },
   {
-    id: "cd8ex",
+    id: "cd8ex", zh:"耗竭 CD8⁺ T 细胞",
     label: "CD8⁺ T cells, exhausted",
     count: 300,
     tint: ASH,
@@ -94,28 +95,28 @@ export const cellStates: CellState[] = [
     ],
   },
   {
-    id: "nk",
+    id: "nk", zh:"NK 细胞",
     label: "NK cells",
     count: 240,
     tint: ASH,
     parts: [{ kind: "blob", x: -0.56, y: -0.76, sx: 0.07, sy: 0.05, rot: 12, w: 1 }],
   },
   {
-    id: "bcell",
+    id: "bcell", zh:"B 细胞",
     label: "B cells",
     count: 280,
     tint: BONE,
     parts: [{ kind: "blob", x: 0.76, y: -0.5, sx: 0.075, sy: 0.06, rot: -30, w: 1 }],
   },
   {
-    id: "mono",
+    id: "mono", zh:"单核细胞",
     label: "Monocytes",
     count: 360,
     tint: BONE,
     parts: [{ kind: "blob", x: -0.16, y: 0.5, sx: 0.085, sy: 0.07, rot: 10, w: 1 }],
   },
   {
-    id: "macro",
+    id: "macro", zh:"巨噬细胞",
     label: "Macrophages",
     count: 300,
     tint: BONE,
@@ -150,6 +151,7 @@ export const pcaLayout: Record<string, { x: number; y: number; sx: number; sy: n
 export interface MarkerGene {
   id: string;
   note: string;
+  zh:string;
   /** Mean scaled expression where detected, by state id (0 to 1). */
   mean: Record<string, number>;
   /** Share of cells with any detected expression, by state id. */
@@ -160,31 +162,31 @@ export interface MarkerGene {
 
 export const markerGenes: MarkerGene[] = [
   {
-    id: "SDC1",
+    id: "SDC1", zh:"SDC1 编码经典浆细胞标志物 CD138。",
     note: "SDC1 encodes CD138, the classic plasma cell marker.",
     mean: { plasma: 0.82 },
     detect: { plasma: 0.95 },
   },
   {
-    id: "GZMB",
+    id: "GZMB", zh:"GZMB 编码颗粒酶 B。",
     note: "GZMB is granzyme B, carried by cytotoxic T and NK cells.",
     mean: { cd8act: 0.75, nk: 0.88, cd8ex: 0.45, cd4: 0.1 },
     detect: { cd8act: 0.88, nk: 0.95, cd8ex: 0.6, cd4: 0.06 },
   },
   {
-    id: "PDCD1",
+    id: "PDCD1", zh:"PDCD1 编码 PD-1。",
     note: "PDCD1 encodes PD-1, high on exhausted T cells.",
     mean: { cd8ex: 0.78, cd8act: 0.32, cd4: 0.18 },
     detect: { cd8ex: 0.85, cd8act: 0.4, cd4: 0.2 },
   },
   {
-    id: "CD14",
+    id: "CD14", zh:"CD14 是经典单核细胞的标志物。",
     note: "CD14 marks classical monocytes.",
     mean: { mono: 0.85, macro: 0.45 },
     detect: { mono: 0.95, macro: 0.65 },
   },
   {
-    id: "HBB",
+    id: "HBB", zh:"HBB 编码 β 珠蛋白，微弱背景代表环境 RNA。",
     note: "HBB encodes β-globin; the faint signal everywhere is ambient RNA.",
     mean: { ery: 0.95 },
     detect: { ery: 0.99 },

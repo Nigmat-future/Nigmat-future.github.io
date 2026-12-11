@@ -161,3 +161,8 @@ export const cohortIndex = (pt: Patients, c: number) => {
   for (let i = 0; i < pt.score.length; i++) if (pt.cohort[i] === c) out.push(i);
   return out;
 };
+
+// The pooling example and the interactive plate open on exactly the same illustrative sample.
+export const FIRST_SEED = 11;
+export const example = realize(makeDraws(FIRST_SEED),DEFAULTS);
+export const pooledCurve = rocPoints(example.score,example.resp,Array.from(example.score.keys()));

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { gateCopy as G } from "./copy";
+import { gateCopy, gateZh } from "./copy";
+import { useChinese } from "../../lib/language";
 import * as S from "./sim";
 import {
   GROUP_RGB,
@@ -34,6 +35,7 @@ const LEGEND: ["abn" | "normal" | "nk" | "bLin" | "other", number][] = [
 ];
 
 const GatePlasma: React.FC = () => {
+  const G=useChinese()?gateZh:gateCopy;
   const [seed, setSeed] = useState(freshSeed);
   const sample = useMemo(() => S.makeSample(seed), [seed]);
   const [gate1, setGate1] = useState<Gate>(EMPTY);
@@ -236,7 +238,7 @@ const GatePlasma: React.FC = () => {
 
   useEffect(() => {
     draw();
-  }, [gate1, gate2, active, draw]);
+  }, [gate1, gate2, active, draw, G]);
 
   // Buttons that unmount hand focus to the next control.
   useEffect(() => {
@@ -418,9 +420,9 @@ const GatePlasma: React.FC = () => {
       <div className="lab-plate__col lab-plate__col--text">
         <div className="lab-plate__intro">
           <p className="lab-plate__kicker">{G.kicker}</p>
-          <h3 id="plate-gate-title" className="lab-plate__title">
+          <h1 id="plate-gate-title" className="lab-plate__title">
             {G.title}
-          </h3>
+          </h1>
           <p className="lab-plate__lede">{G.lede}</p>
         </div>
 

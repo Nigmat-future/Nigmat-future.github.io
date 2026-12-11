@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { useWidth } from "../../lib/useWidth";
-import { poolCopy as C } from "./copy";
+import { poolCopy, poolZh } from "./copy";
+import { useChinese } from "../../lib/language";
 import * as S from "./sim";
 
 const freshSeed = () => 1 + Math.floor(Math.random() * 2147483000);
 /** The first view is a typical draw (pooled near 0.70, within-cohort near 0.50); Resample draws at random. */
-const FIRST_SEED = 11;
+const FIRST_SEED = S.FIRST_SEED;
 const MINUS = "−";
 const signed = (v: number) => (v > 0 ? `+${v.toFixed(1)}` : v < 0 ? `${MINUS}${Math.abs(v).toFixed(1)}` : "0");
 const aucText = (v: number | null, na: string) => (v === null ? na : v.toFixed(2));
@@ -46,6 +47,7 @@ const COLS = [0.13, 0.37, 0.63, 0.87];
 const YMAX = 4;
 
 const PoolingLies: React.FC = () => {
+  const C=useChinese()?poolZh:poolCopy;
   const [seed, setSeed] = useState(FIRST_SEED);
   const [p, setP] = useState<S.Params>(S.DEFAULTS);
   const draws = useMemo(() => S.makeDraws(seed), [seed]);
@@ -102,9 +104,9 @@ const PoolingLies: React.FC = () => {
       <div className="lab-plate__col lab-plate__col--text">
         <div className="lab-plate__intro">
           <p className="lab-plate__kicker">{C.kicker}</p>
-          <h3 id="plate-pool-title" className="lab-plate__title">
+          <h1 id="plate-pool-title" className="lab-plate__title">
             {C.title}
-          </h3>
+          </h1>
           <p className="lab-plate__lede">{C.lede}</p>
         </div>
 
@@ -145,7 +147,7 @@ const PoolingLies: React.FC = () => {
             <button type="button" className="chip chip--solid" onClick={() => setSeed(freshSeed())}>
               {C.resample}
             </button>
-            <button type="button" className="chip" onClick={() => setP(S.DEFAULTS)}>
+            <button type="button" className="chip" onClick={() => {setSeed(FIRST_SEED);setP(S.DEFAULTS)}}>
               {C.reset}
             </button>
           </div>

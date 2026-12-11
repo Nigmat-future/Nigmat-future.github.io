@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="10" fill="#c8432c" />
-  <rect x="7" y="7" width="50" height="50" rx="6" fill="none" stroke="#eee9df" stroke-opacity="0.55" stroke-width="1.5" />
-  <text x="32" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="36" fill="#eee9df">N</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#fa5636">
+  <title>Nigmat Rahim</title>
+  <g id="arc">
+    <path d="M6 43A28.5 28.5 0 0 1 42 5C21 3 14 20 16 39Z"/>
+    <circle cx="14.5" cy="52" r="6.6"/>
+  </g>
+  <use href="#arc" transform="rotate(180 32 32)"/>
+  <path d="M12 13C27 4 38 48 52 51C37 60 26 16 12 13Z"/>
 </svg>

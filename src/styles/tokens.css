@@ -3,15 +3,15 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --bg: oklch(17% 0.008 48);
+  --bg: #0d0d0d;
   --bg-raise: oklch(20.5% 0.009 48);
   --bg-sunk: oklch(14.5% 0.007 48);
 
   /* Ink */
-  --fg: oklch(93.5% 0.014 82);
+  --fg: #f6f3ed;
   --fg-2: oklch(80% 0.013 78);
   --fg-3: oklch(66.5% 0.012 72);
-  --fg-4: oklch(54% 0.01 70);
+  --fg-4: #96938f;
 
   /* Rules */
   --rule: oklch(93.5% 0.014 82 / 0.1);
@@ -19,8 +19,8 @@
   --rule-3: oklch(93.5% 0.014 82 / 0.32);
 
   /* Cinnabar */
-  --accent: oklch(60% 0.175 33);
-  --accent-text: oklch(72% 0.125 40);
+  --accent: #ff5939;
+  --accent-text: #ff7052;
   --accent-wash: oklch(60% 0.175 33 / 0.14);
 
   /* Type */
@@ -36,10 +36,10 @@
   --step-5: clamp(3.1rem, 2rem + 5.2vw, 7.4rem);
 
   /* Space */
-  --gutter: clamp(20px, 4.5vw, 72px);
-  --container: 1360px;
+  --gutter: clamp(20px, 6vw, 108px);
+  --container: 1720px;
   --section: clamp(96px, 12vw, 184px);
-  --nav-h: 68px;
+  --nav-h: 80px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

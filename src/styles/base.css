@@ -61,12 +61,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 img, svg, canvas { display: block; }
 [hidden] { display: none !important; }
 
-.container {
-  width: 100%;
-  max-width: var(--container);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
-}
+
 
 .num { font-variant-numeric: tabular-nums lining-nums; }
 
@@ -93,19 +88,7 @@ img, svg, canvas { display: block; }
 }
 .skip:focus { top: 16px; }
 
-/* Scroll reveal: only armed when JS runs, so content never hides without it. */
-html.js .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 900ms var(--ease-out),
-    transform 900ms var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 80ms);
-}
-html.js .reveal.is-in { opacity: 1; transform: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  html.js .reveal { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

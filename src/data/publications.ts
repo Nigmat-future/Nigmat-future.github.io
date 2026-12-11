@@ -68,7 +68,7 @@ export const publications: Publication[] = [
     year: "2025",
     status: "published",
     type: "Conference abstract",
-    title: "CD73 inhibitors and selinexor synergy in multiple myeloma",
+    title: "Therapeutic preclinical study on the synergy between CD73 inhibitors and selinexor for managing multiple myeloma",
     role: "Co-first author",
     venue: "Blood 146 (Suppl. 1), 7455",
     identifier: "DOI 10.1182/blood-2025-7455",
@@ -107,7 +107,7 @@ export const publications: Publication[] = [
     status: "in_preparation",
     type: "Manuscript",
     title:
-      "CIRCUIT-ICB: NMF-based discovery of malignant cell states predicting immune checkpoint blockade resistance in melanoma",
+      "External validation failure and cohort-pooling bias in NMF-derived malignant cell state signatures for melanoma immune checkpoint blockade",
     role: "First author",
     venue: "",
     statusNote: "In preparation, code public",

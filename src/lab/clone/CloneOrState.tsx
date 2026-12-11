@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cloneCopy as C } from "./copy";
+import { cloneCopy, cloneZh } from "./copy";
+import { useChinese } from "../../lib/language";
 import { mixSeed, mulberry32 } from "../../lib/random";
 import { useWidth } from "../../lib/useWidth";
 import * as S from "./sim";
 import { ageGhosts, drawBench, lineageCss, type BenchView } from "./render";
 
-type Note = { id: number; text: string };
+type Note = { id:number; text:(copy:typeof cloneCopy)=>string };
 type Readout =
   | { kind: "share"; pre: number[]; post: number[] | null }
   | { kind: "enrich"; a: number[]; b: number[] }
@@ -42,6 +43,7 @@ const ShareBars: React.FC<{ pre: number[]; post: number[] | null; W: number }> =
   post,
   W,
 }) => {
+  const C=useChinese()?cloneZh:cloneCopy;
   const tp = pre.reduce((a, b) => a + b, 0) || 1;
   const ts = post ? post.reduce((a, b) => a + b, 0) || 1 : 1;
   const sp = pre.map((v) => v / tp);
@@ -94,6 +96,7 @@ const EnrichRows: React.FC<{ a: number[]; b: number[]; W: number; labels: [strin
   W,
   labels,
 }) => {
+  const C=useChinese()?cloneZh:cloneCopy;
   const rowH = 36;
   const lead = 54;
   const gw = (W - lead) / a.length;
@@ -142,6 +145,7 @@ const CultureStrip: React.FC<{ counts: number[]; fano: number; W: number }> = ({
   fano,
   W,
 }) => {
+  const C=useChinese()?cloneZh:cloneCopy;
   const H = 64;
   const max = Math.max(10, ...counts);
   const stack = new Map<number, number>();
@@ -175,6 +179,7 @@ const CultureStrip: React.FC<{ counts: number[]; fano: number; W: number }> = ({
 /* ---------- Plate ---------- */
 
 const CloneOrState: React.FC = () => {
+  const C=useChinese()?cloneZh:cloneCopy;
   const [seed, setSeed] = useState(freshSeed);
   const world = useMemo(() => S.worldFor(seed), [seed]);
   const [viewKind, setViewKind] = useState<BenchView["kind"]>("dish");
@@ -217,6 +222,8 @@ const CloneOrState: React.FC = () => {
   worldRef.current = world;
   revealRef.current = guess !== null;
 
+  const labels = useRef(C);
+  labels.current=C;
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     const view = viewRef.current;
@@ -228,8 +235,8 @@ const CloneOrState: React.FC = () => {
     drawBench(ctx, w, h, view, {
       wash: eng.current.wash,
       reveal: revealRef.current,
-      labelA: C.dishA,
-      labelB: C.dishB,
+      labelA: labels.current.dishA,
+      labelB: labels.current.dishB,
     });
   }, []);
 
@@ -306,8 +313,8 @@ const CloneOrState: React.FC = () => {
 
   const nextRand = () => mulberry32(mixSeed(seed, ++exp.current));
   // One entry per experiment, newest first, so the latest result sits at the top of the notebook.
-  const addNote = (...parts: string[]) => {
-    setNotes((list) => [{ id: ++noteId.current, text: parts.join(" ") }, ...list].slice(0, 6));
+  const addNote = (text:Note["text"]) => {
+    setNotes((list) => [{ id: ++noteId.current, text }, ...list].slice(0, 6));
   };
 
   // A new world: grow the founding dish.
@@ -382,7 +389,7 @@ const CloneOrState: React.FC = () => {
 
   useEffect(() => {
     draw();
-  }, [guess, draw]);
+  }, [guess, draw, C]);
 
   const ensureDishView = () => {
     if (viewRef.current?.kind === "dish") return viewRef.current.dish;
@@ -407,14 +414,15 @@ const CloneOrState: React.FC = () => {
     treatCount.current += 1;
     const post = S.lineageCounts(d);
     const killed = n0 ? Math.max(0, 1 - d.n / n0) : 0;
-    const parts = [C.noteTreat(treatCount.current, killed, d.n, holidayFlag.current)];
+    const args=[treatCount.current,killed,d.n,holidayFlag.current] as const;
+    let barcode:Note["text"] = () => "";
     if (d.n > 0) {
       const top = S.topIndices(post, 2);
       const after = (post[top[0]] + post[top[1]]) / d.n;
       const before = (pre[top[0]] + pre[top[1]]) / Math.max(1, n0);
-      parts.push(C.noteBarcodes(after, before));
+      barcode=copy=>copy.noteBarcodes(after,before);
     }
-    addNote(...parts);
+    addNote(copy=>[copy.noteTreat(...args),barcode(copy)].join(" "));
     holidayFlag.current = false;
     setReadout({ kind: "share", pre, post });
     draw();
@@ -428,7 +436,8 @@ const CloneOrState: React.FC = () => {
     randRef.current = nextRand();
     await runJob([d], false, S.HOLIDAY_TICKS, 38);
     if (treatCount.current > 0) holidayFlag.current = true;
-    addNote(C.noteHoliday(d.n));
+    const count=d.n;
+    addNote(copy=>copy.noteHoliday(count));
     setReadout({ kind: "share", pre: S.lineageCounts(d), post: null });
     draw();
     setBusy(false);
@@ -449,11 +458,11 @@ const CloneOrState: React.FC = () => {
     await runJob([a, b], true, S.TREAT_TICKS, 55);
     setWash(0);
     if (a.n === 0 || b.n === 0) {
-      addNote(C.noteSplitEmpty);
+      addNote(copy=>copy.noteSplitEmpty);
     } else {
       const eA = S.enrichment(preA, S.lineageCounts(a));
       const eB = S.enrichment(preB, S.lineageCounts(b));
-      addNote(C.noteSplit(S.argmax(eA) === S.argmax(eB), S.pearson(eA, eB)));
+      addNote(copy=>copy.noteSplit(S.argmax(eA) === S.argmax(eB), S.pearson(eA, eB)));
       setReadout({ kind: "enrich", a: eA, b: eB });
     }
     draw();
@@ -476,7 +485,7 @@ const CloneOrState: React.FC = () => {
     const counts = dishes.map((d) => d.n);
     view.counts = counts;
     const fano = S.fanoFactor(counts);
-    addNote(C.noteFluct(counts, fano));
+    addNote(copy=>copy.noteFluct(counts, fano));
     setReadout({ kind: "strip", counts, fano });
     draw();
     setBusy(false);
@@ -533,9 +542,9 @@ const CloneOrState: React.FC = () => {
       <div className="lab-plate__col lab-plate__col--text">
         <div className="lab-plate__intro">
           <p className="lab-plate__kicker">{C.kicker}</p>
-          <h3 id="plate-clone-title" className="lab-plate__title">
+          <h1 id="plate-clone-title" className="lab-plate__title">
             {C.title}
-          </h3>
+          </h1>
           <p className="lab-plate__lede">{C.lede}</p>
         </div>
 
@@ -627,7 +636,7 @@ const CloneOrState: React.FC = () => {
             {notes.length === 0 ? (
               <li className="notebook__empty">{C.notebookEmpty}</li>
             ) : (
-              notes.map((n) => <li key={n.id}>{n.text}</li>)
+              notes.map((n) => <li key={n.id}>{n.text(C)}</li>)
             )}
           </ol>
         </div>

@@ -1,124 +1,137 @@
-import React, { useEffect, useState } from "react";
-import { profile } from "../data/profile";
-import { labMeta } from "../data/lab";
+import { useEffect, useRef, useState } from "react";
+import { useChinese } from "../lib/language";
+import { ArrowUpRight } from "./Icons";
 
-const SECTION_IDS = ["work", "publications", "lab", "software", "background", "contact"] as const;
+export const pages = [
+  ["research", "Research", "研究"],
+  ["lab", "Lab", "实验室"],
+  ["publications", "Publications", "论文"],
+  ["software", "Open source", "开源"],
+  ["notes", "Notes", "手记"],
+  ["profile", "Profile", "研究简历"],
+  ["about", "About", "关于"],
+];
 
-export const Nav: React.FC = () => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState<string | null>(null);
-
-  const navItems = [
-    { id: "work", label: profile.nav.work },
-    { id: "publications", label: profile.nav.publications },
-    { id: "lab", label: labMeta.nav },
-    { id: "software", label: profile.nav.software },
-    { id: "background", label: profile.nav.background },
-    { id: "contact", label: profile.nav.contact },
-  ];
-
+export function Nav({
+  path,
+  light,
+  toggleLight,
+  toggleLang,
+}: {
+  path: string;
+  light: boolean;
+  toggleLight: () => void;
+  toggleLang: () => void;
+}) {
+  const cn = useChinese();
+  const [menu, setMenu] = useState(false);
+  const burger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    const io = new IntersectionObserver(
-      (entries) => {
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setCurrent(hit.target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
-    );
-    sections.forEach((s) => io.observe(s));
-    const onTop = () => {
-      if (window.scrollY < window.innerHeight * 0.5) setCurrent(null);
-    };
-    window.addEventListener("scroll", onTop, { passive: true });
-    return () => {
-      io.disconnect();
-      window.removeEventListener("scroll", onTop);
-    };
-  }, []);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    if (menuOpen) root.style.overflow = "hidden";
-    else root.style.overflow = "";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      root.style.overflow = "";
-    };
-  }, [menuOpen]);
-
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && menu) {
+        setMenu(false);
+        burger.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [menu]);
+  useEffect(() => setMenu(false), [path]);
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main")?.focus();
+        }}
+      >
+        {cn ? "跳转到正文" : "Skip to content"}
       </a>
-      <header className="nav" data-scrolled={scrolled || menuOpen ? "true" : "false"}>
-        <div className="container nav__inner">
-          <a className="nav__brand" href="#top" aria-label={`${profile.name}, home`}>
-            <span className="seal" aria-hidden="true">{profile.shortMark}</span>
-            <span className="nav__name">{profile.name}</span>
+      <header
+        className="mast"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false);
+        }}
+        onClick={(e) => {
+          const a = (e.target as Element).closest("a");
+          if (!a) return;
+          setMenu(false);
+          if (a.hash === "#contact") {
+            e.preventDefault();
+            const target = document.querySelector<HTMLElement>(a.hash);
+            target?.focus({ preventScroll: true });
+            target?.scrollIntoView();
+          } else if (a.hash === location.hash) window.scrollTo(0, 0);
+        }}
+      >
+        <div className="wrap bar">
+          <a className="brand" href="#/" aria-label={cn ? "Nigmat Rahim 主页" : "Nigmat Rahim home"}>
+            <img width="36" height="36" src={import.meta.env.BASE_URL + "favicon.svg"} alt="" /> Nigmat Rahim
           </a>
-
-          <nav className="nav__links" aria-label="Primary">
-            {navItems.map((item) => (
-              <a
-                key={item.id}
-                className="nav__link"
-                href={`#${item.id}`}
-                aria-current={current === item.id ? "location" : undefined}
+          <div className="options">
+            <button className="lang" onClick={toggleLang} aria-label={cn ? "Switch to English" : "切换到中文"}>
+              {cn ? "EN" : "中"}
+            </button>
+            <button
+              onClick={toggleLight}
+              className="sun"
+              aria-label={light ? (cn ? "深色模式" : "Dark mode") : cn ? "浅色模式" : "Light mode"}
+            >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                aria-hidden="true"
               >
-                {item.label}
+                {light ? (
+                  <path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z" />
+                ) : (
+                  <>
+                    <circle cx="12" cy="12" r="4.1" />
+                    {Array.from({ length: 8 }, (_, i) => (
+                      <path key={i} d="M12 1v3" transform={"rotate(" + i * 45 + " 12 12)"} />
+                    ))}
+                  </>
+                )}
+              </svg>
+            </button>
+            <a className="contact" href="#contact">
+              {cn ? "联系" : "Contact"} <ArrowUpRight />
+            </a>
+            <button
+              className="menu"
+              ref={burger}
+              aria-label={cn ? "菜单" : "Menu"}
+              aria-controls="nav"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              <span />
+              <span />
+            </button>
+          </div>
+          <nav id="nav" className={menu ? "open" : ""} aria-label={cn ? "主导航" : "Main"}>
+            {pages.map(([id, en, zh]) => (
+              <a
+                key={id}
+                href={"#/" + id}
+                aria-current={(path === "progress" ? "research" : path.split("/")[0]) === id ? "page" : undefined}
+              >
+                {cn ? zh : en}
               </a>
             ))}
+            <a href="#contact" className="navContact">
+              {cn ? "联系" : "Contact"} <ArrowUpRight />
+            </a>
           </nav>
-
-          <button
-            type="button"
-            className="nav__menu"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuOpen((v) => !v)}
-          >
-            <span className="nav__menu-icon" aria-hidden="true" />
-            <span className="visually-hidden">{menuOpen ? "Close menu" : "Open menu"}</span>
-          </button>
         </div>
-
-        <nav
-          id="mobile-menu"
-          className="sheet"
-          data-open={menuOpen ? "true" : "false"}
-          aria-label="Mobile navigation"
-        >
-          <ol className="sheet__list">
-            {navItems.map((item, i) => (
-              <li key={item.id} style={{ "--i": i } as React.CSSProperties}>
-                <a className="sheet__link" href={`#${item.id}`} onClick={() => setMenuOpen(false)}>
-                  <span className="sheet__index num">{String(i + 1).padStart(2, "0")}</span>
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-          <p className="sheet__foot">{profile.placeDate}</p>
-        </nav>
       </header>
     </>
   );
-};
+}
